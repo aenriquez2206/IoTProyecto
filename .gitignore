@@ -1,0 +1,85 @@
+# =========================================================
+# SECRETOS: nunca subir
+# =========================================================
+# Firmware (WiFi, endpoint, certificados y llaves)
+secrets.h
+**/secrets.h
+!**/secrets.h.example
+
+# Certificados y llaves privadas
+*.pem
+*.pem.crt
+*.pem.key
+*.crt
+*.key
+*.p12
+*.pfx
+1_AWS/infra/certs/*
+!1_AWS/infra/certs/README.md
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+.aws/
+credentials
+*.credentials
+*credenciales*
+
+# =========================================================
+# TERRAFORM
+# =========================================================
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+1_AWS/infra/build/
+
+# =========================================================
+# PYTHON
+# =========================================================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# =========================================================
+# ARDUINO / PLATFORMIO
+# =========================================================
+build/
+*.bin
+*.elf
+*.map
+.pio/
+.vscode/.browse*
+
+# =========================================================
+# ARCHIVOS DE PRUEBA, SISTEMA Y EDITORES
+# =========================================================
+*.zip
+*.jpg
+*.jpeg
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.bak
+*.tmp
+.claude/

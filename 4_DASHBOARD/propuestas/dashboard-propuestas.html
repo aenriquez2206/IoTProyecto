@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuestas de dashboard (datos simulados)</title>
+<style>
+/* ---------- Variantes ---------- */
+body {
+  --fondo:#f2f3f3; --panel:#fff; --linea:#d5dbdb; --suave:#eaeded; --tinta:#16191f; --tenue:#5f6b7a;
+  --acento:#0972d3; --barra:#232f3e; --radio:2px;
+  --rojo:#d13212; --ambar:#b7791f; --verde:#1d8102; --gris:#879596; --serie2:#6250d6;
+  margin:0; background:var(--fondo); color:var(--tinta); font:13px/1.45 "Segoe UI", system-ui, sans-serif;
+}
+body[data-v="b"] { --fondo:#f6f8f9; --linea:#e1e6ea; --suave:#eef2f4; --tinta:#1d2b33; --acento:#00878f; --barra:#fff; --radio:6px; }
+body[data-v="c"] { --fondo:#0f141a; --panel:#171e27; --linea:#2a3442; --suave:#202935; --tinta:#e6eaf0; --tenue:#98a4b5;
+  --acento:#4c9be8; --barra:#0b0f14; --rojo:#ff6a55; --ambar:#e8a93a; --verde:#3fb950; --gris:#6b7686; --serie2:#a595ff; }
+* { box-sizing:border-box; }
+
+.selector { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:6px 12px; background:#fff3cd; color:#3d2f00; border-bottom:1px solid #e0c46c; }
+.selector button { font:inherit; padding:3px 10px; border:1px solid #b99a3a; background:#fff; color:#3d2f00; border-radius:3px; cursor:pointer; }
+.selector button[aria-pressed="true"] { background:#3d2f00; color:#fff; }
+.selector span { margin-left:auto; }
+
+header { display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:0 16px; min-height:46px; background:var(--barra); color:#fff; }
+body[data-v="b"] header { color:var(--tinta); border-bottom:1px solid var(--linea); }
+header strong { font-size:14px; }
+header .ruta { opacity:.75; }
+header .derecha { margin-left:auto; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+.estado::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--gris); margin-right:6px; }
+.estado.ok::before { background:#3fb950; }
+.estado.mal::before { background:#ff6a55; }
+select { font:inherit; background:var(--panel); color:var(--tinta); border:1px solid var(--linea); border-radius:var(--radio); padding:3px 6px; }
+
+.cuerpo { display:flex; align-items:flex-start; }
+nav { display:none; width:184px; flex:none; align-self:stretch; background:#fff; border-right:1px solid var(--linea); padding:12px 0; }
+body[data-v="b"] nav { display:block; }
+nav h3 { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--tenue); margin:12px 16px 4px; }
+nav a { display:block; padding:7px 16px; color:var(--tinta); text-decoration:none; border-left:3px solid transparent; }
+nav a.activo { border-color:var(--acento); background:var(--suave); font-weight:600; }
+
+main { flex:1; min-width:0; padding:12px; display:grid; gap:12px; align-items:stretch;
+  grid-template-columns:minmax(0,1.25fr) minmax(0,1.25fr) minmax(280px,340px);
+  grid-template-areas:"kpi kpi kpi" "cam dist act" "cam sen act" "ins hum act" "disp disp act"; }
+body[data-v="b"] main { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(270px,320px);
+  grid-template-areas:"cam kpi act" "cam ins act" "sen sen act" "dist hum act" "disp disp act"; }
+body[data-v="c"] main { grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(300px,370px);
+  grid-template-areas:"kpi kpi kpi" "cam cam act" "sen sen act" "dist hum ins" "disp disp ins"; }
+@media (max-width:1100px) {
+  main, body[data-v] main { grid-template-columns:minmax(0,1fr); grid-template-areas:"kpi" "cam" "act" "ins" "sen" "dist" "hum" "disp"; }
+  nav, body[data-v="b"] nav { display:none; }
+}
+
+section { background:var(--panel); border:1px solid var(--linea); border-radius:var(--radio); display:flex; flex-direction:column; min-width:0; }
+section > h2 { margin:0; padding:8px 12px; font-size:13px; font-weight:600; border-bottom:1px solid var(--linea); display:flex; justify-content:space-between; gap:8px; align-items:center; }
+section > h2 small { font-weight:400; color:var(--tenue); }
+.contenido { padding:10px 12px; }
+
+/* KPI */
+.kpis { grid-area:kpi; background:none; border:0; display:grid; gap:12px; grid-template-columns:repeat(5,minmax(0,1fr)); }
+body[data-v="b"] .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; }
+@media (max-width:800px) { .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.kpi { background:var(--panel); border:1px solid var(--linea); border-radius:var(--radio); padding:8px 12px; }
+.kpi label { display:block; color:var(--tenue); font-size:12px; }
+.kpi .valor { font-size:24px; font-weight:600; white-space:nowrap; }
+.kpi .nota { color:var(--tenue); font-size:12px; }
+.kpi.senal { border-left:4px solid var(--gris); }
+.gauge { display:none; width:100%; max-width:150px; }
+body[data-v="b"] .gauge { display:block; margin:0 auto; }
+body[data-v="b"] .kpi.dist .valor, body[data-v="b"] .kpi.dist .nota { text-align:center; }
+body[data-v="b"] .kpi.senal { grid-column:span 2; }
+
+/* Cámara: imagen completa, sin recorte ni elementos encima */
+.camara { grid-area:cam; }
+.camara img { display:block; width:100%; height:auto; max-height:62vh; object-fit:contain; background:#000; cursor:zoom-in; }
+.camara .pie { display:flex; flex-wrap:wrap; gap:4px 18px; padding:8px 12px; border-top:1px solid var(--linea); color:var(--tenue); }
+.camara .pie b { color:var(--tinta); font-weight:600; }
+
+/* Registro de actividad */
+.actividad { grid-area:act; min-height:420px; }
+.filtros { display:flex; gap:4px; padding:8px 12px; border-bottom:1px solid var(--linea); flex-wrap:wrap; }
+.filtros button { font:inherit; font-size:12px; padding:2px 9px; border:1px solid var(--linea); background:var(--panel); color:var(--tinta); border-radius:var(--radio); cursor:pointer; }
+.filtros button[aria-pressed="true"] { background:var(--acento); border-color:var(--acento); color:#fff; }
+.lista { position:relative; flex:1; min-height:300px; }
+.lista ol { position:absolute; inset:0; overflow:auto; margin:0; padding:0; list-style:none; }
+.lista li { display:grid; grid-template-columns:4px 1fr auto; gap:0 10px; padding:8px 12px 8px 0; border-bottom:1px solid var(--suave); }
+.lista li i { grid-row:span 2; background:var(--gris); }
+.lista li.rojo i { background:var(--rojo); } .lista li.ambar i { background:var(--ambar); }
+.lista li.verde i { background:var(--verde); } .lista li.info i { background:var(--acento); }
+.lista li b { font-weight:600; }
+.lista li time { color:var(--tenue); font-variant-numeric:tabular-nums; font-size:12px; }
+.lista li p { margin:0; grid-column:2 / -1; color:var(--tenue); font-size:12px; }
+@media (max-width:1100px) { .actividad { min-height:0; } .lista { height:360px; flex:none; } }
+
+/* Resumen */
+.resumen { grid-area:ins; }
+.resumen ul { margin:0; padding:0; list-style:none; }
+.resumen li { padding:8px 12px; border-bottom:1px solid var(--suave); display:grid; grid-template-columns:1fr auto; gap:0 10px; }
+.resumen li span { color:var(--tenue); grid-column:1 / -1; font-size:12px; }
+.resumen li em { font-style:normal; font-weight:600; font-size:15px; }
+.resumen li em.alerta { color:var(--rojo); }
+
+/* Gráficos y tabla */
+.g-dist { grid-area:dist; } .g-sen { grid-area:sen; } .g-hum { grid-area:hum; } .equipos { grid-area:disp; }
+svg { display:block; width:100%; }
+svg text { fill:var(--tenue); font-size:11px; }
+.leyenda { display:flex; gap:14px; color:var(--tenue); font-size:12px; margin-top:4px; flex-wrap:wrap; }
+.leyenda i { display:inline-block; width:10px; height:10px; margin-right:5px; }
+table { width:100%; border-collapse:collapse; }
+th, td { text-align:left; padding:7px 12px; border-bottom:1px solid var(--suave); }
+th { color:var(--tenue); font-weight:600; font-size:12px; }
+.tabla { overflow-x:auto; }
+dialog { padding:0; border:1px solid var(--linea); background:#000; max-width:96vw; }
+dialog img { display:block; max-width:94vw; max-height:88vh; cursor:zoom-out; }
+dialog::backdrop { background:rgba(0,0,0,.75); }
+</style>
+</head>
+<body data-v="a">
+<div class="selector">
+  <b>Propuesta:</b>
+  <button data-v="a">A · Consola (tipo CloudWatch)</button>
+  <button data-v="b">B · Dispositivos (tipo Arduino Cloud / Blynk)</button>
+  <button data-v="c">C · Operación (oscuro)</button>
+  <span>DATOS SIMULADOS · no está conectado a AWS</span>
+</div>
+
+<header>
+  <strong>Semáforo IoT</strong>
+  <span class="ruta">Dispositivos / semaforo01 / Monitoreo</span>
+  <div class="derecha">
+    <span class="estado ok">Cámara en línea</span>
+    <span class="estado ok">Controlador en línea</span>
+    <label>Rango <select id="rango"><option value="60">1 min</option><option value="150" selected>5 min</option></select></label>
+    <span id="reloj"></span>
+  </div>
+</header>
+
+<div class="cuerpo">
+<nav>
+  <h3>Dispositivo</h3>
+  <a class="activo" href="#">semaforo01</a>
+  <h3>Secciones</h3>
+  <a href="#cam">Cámara</a><a href="#act">Actividad</a><a href="#sen">Señal y sensores</a><a href="#disp">Equipos</a>
+</nav>
+<main>
+  <section class="kpis">
+    <div class="kpi senal" id="k-senal-caja"><label>Señal peatonal</label><div class="valor" id="k-senal">—</div><div class="nota" id="k-senal-n"></div></div>
+    <div class="kpi dist"><label>Distancia</label>
+      <svg class="gauge" viewBox="0 0 120 66" aria-hidden="true">
+        <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="var(--suave)" stroke-width="11"/>
+        <path id="arco" d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="var(--acento)" stroke-width="11" pathLength="100"/>
+      </svg>
+      <div class="valor" id="k-dist">—</div><div class="nota" id="k-dist-n"></div></div>
+    <div class="kpi"><label>Presencia (PIR)</label><div class="valor" id="k-pir">—</div><div class="nota" id="k-pir-n"></div></div>
+    <div class="kpi"><label>Humedad</label><div class="valor" id="k-hum">—</div><div class="nota" id="k-hum-n"></div></div>
+    <div class="kpi"><label>Confianza del análisis</label><div class="valor" id="k-conf">—</div><div class="nota">Mínimo aceptado 70 %</div></div>
+  </section>
+
+  <section class="camara" id="cam">
+    <h2>Cámara <small id="foto-edad"></small></h2>
+    <img id="foto" alt="Imagen completa de la cámara (simulada)">
+    <div class="pie"><span>Capturada <b id="foto-hora"></b></span><span>Resultado <b id="foto-res"></b></span><span>Resolución <b id="foto-tam"></b></span></div>
+  </section>
+
+  <section class="actividad" id="act">
+    <h2>Registro de actividad <small id="n-eventos"></small></h2>
+    <div class="filtros">
+      <button data-f="todo" aria-pressed="true">Todo</button>
+      <button data-f="senal" aria-pressed="false">Señal</button>
+      <button data-f="presencia" aria-pressed="false">Presencia</button>
+      <button data-f="sistema" aria-pressed="false">Entorno y sistema</button>
+    </div>
+    <div class="lista"><ol id="eventos"></ol></div>
+  </section>
+
+  <section class="resumen"><h2>Resumen del periodo <small id="periodo"></small></h2><ul id="insights"></ul></section>
+
+  <section class="g-dist"><h2>Distancia al objeto <small>cm · línea: umbral 50</small></h2><div class="contenido" id="g-dist"></div></section>
+  <section class="g-sen" id="sen"><h2>Señal y presencia en el tiempo</h2><div class="contenido"><div id="g-sen"></div>
+    <div class="leyenda"><span><i style="background:var(--verde)"></i>Verde</span><span><i style="background:var(--ambar)"></i>Ámbar</span><span><i style="background:var(--rojo)"></i>Rojo</span><span><i style="background:var(--gris)"></i>Sin identificar</span><span><i style="background:var(--acento)"></i>Presencia</span></div></div></section>
+  <section class="g-hum"><h2>Humedad <small>%</small></h2><div class="contenido" id="g-hum"></div></section>
+
+  <section class="equipos" id="disp"><h2>Equipos</h2><div class="tabla"><table>
+    <thead><tr><th>Equipo</th><th>Client ID</th><th>Estado</th><th>Último dato</th><th>Publica en</th></tr></thead>
+    <tbody>
+      <tr><td>ESP32-CAM</td><td>semaforo01-cam</td><td class="estado ok">En línea</td><td id="d-cam"></td><td>semaforo/semaforo01/foto</td></tr>
+      <tr><td>ESP32 controlador</td><td>semaforo01-ctrl</td><td class="estado ok">En línea</td><td>hace 1 s</td><td>semaforo/semaforo01/sensores</td></tr>
+    </tbody></table></div></section>
+</main>
+</div>
+<dialog id="visor"><img id="grande" alt="Imagen ampliada"></dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const PASO = 2000;
+const hora = (t) => new Date(t).toLocaleTimeString("es-PE", { hour12:false });
+const NOMBRE = { VERDE:"Verde", AMARILLO:"Ámbar", ROJO:"Rojo", DESCONOCIDO:"Sin identificar" };
+const COLOR = { VERDE:"var(--verde)", AMARILLO:"var(--ambar)", ROJO:"var(--rojo)", DESCONOCIDO:"var(--gris)" };
+const CLASE = { VERDE:"verde", AMARILLO:"ambar", ROJO:"rojo", DESCONOCIDO:"" };
+
+/* ---------- Escenario simulado ---------- */
+function muestra(i, t) {
+  const c = i % 40;
+  const luz = i % 97 > 92 ? "DESCONOCIDO" : c < 17 ? "ROJO" : c < 30 ? "VERDE" : c < 33 ? "AMARILLO" : "ROJO";
+  const a = i % 31;
+  const dist = a >= 12 && a <= 19 ? [150,110,74,41,33,46,92,160][a - 12] : -1;
+  const pir = (i % 31 >= 11 && i % 31 <= 20) || i % 53 < 3;
+  const hum = i % 150 < 90 ? 3 : Math.min(64, 3 + (i % 150 - 90) * 3);
+  return { t, luz, dist, pir, hum, conf: luz === "DESCONOCIDO" ? .42 : .88 + (i % 9) / 100 };
+}
+const ahora0 = Date.now();
+let n = 150;
+const datos = Array.from({ length:150 }, (_, i) => muestra(i, ahora0 - (149 - i) * PASO));
+
+/* ---------- Eventos derivados de las lecturas ---------- */
+function derivarEventos(d) {
+  const ev = [];
+  const add = (t, grupo, clase, titulo, detalle) => ev.push({ t, grupo, clase, titulo, detalle });
+  let inicioLuz = d[0].t, cerca = false, pirAntes = d[0].pir, ultPir = 0, lluvia = d[0].hum >= 10;
+  for (let i = 1; i < d.length; i++) {
+    const p = d[i - 1], s = d[i];
+    if (s.luz !== p.luz) {
+      const duro = Math.round((s.t - inicioLuz) / 1000);
+      inicioLuz = s.t;
+      if (s.luz === "DESCONOCIDO") add(s.t, "senal", "", "No se pudo identificar la señal", "El dispositivo avisa «sin información»");
+      else add(s.t, "senal", CLASE[s.luz], `El semáforo cambió a ${NOMBRE[s.luz].toLowerCase()}`, `${NOMBRE[p.luz]} duró ${duro} s · confianza ${Math.round(s.conf * 100)} %`);
+    }
+    const ahoraCerca = s.dist >= 0 && s.dist < 50;
+    if (ahoraCerca && !cerca) {
+      add(s.t, "presencia", "rojo", s.luz === "VERDE" ? "Obstáculo cercano durante el cruce" : "Algo se acercó a menos de 50 cm", `${s.dist} cm · señal en ${NOMBRE[s.luz].toLowerCase()}`);
+    }
+    if (!ahoraCerca && cerca) add(s.t, "presencia", "info", "La zona cercana quedó libre", "El objeto salió del radio de 50 cm");
+    cerca = ahoraCerca;
+    if (s.pir && !pirAntes && s.t - ultPir > 20000) { add(s.t, "presencia", "ambar", "Personas cerca", "El sensor PIR detectó movimiento"); ultPir = s.t; }
+    pirAntes = s.pir;
+    if (!lluvia && s.hum >= 10) { lluvia = true; add(s.t, "sistema", "info", "Empezó a llover", `Humedad ${s.hum} %`); }
+    if (lluvia && s.hum < 7) { lluvia = false; add(s.t, "sistema", "info", "Dejó de llover", `Humedad ${s.hum} %`); }
+  }
+  return ev.reverse();
+}
+
+function resumen(d) {
+  const conocidas = d.filter((s) => s.luz !== "DESCONOCIDO").length;
+  let cruces = 0, riesgo = 0, acerc = 0, verdes = [], run = 0;
+  d.forEach((s, i) => {
+    const p = d[i - 1], c = s.dist >= 0 && s.dist < 50, cp = p && p.dist >= 0 && p.dist < 50;
+    if (c && !cp) { acerc++; if (s.luz === "VERDE") riesgo++; }
+    if (s.luz === "VERDE") { run++; } else if (run) { verdes.push(run * PASO / 1000); run = 0; }
+    if (p && s.luz === "VERDE" && p.luz !== "VERDE") cruces++;
+  });
+  const prom = verdes.length ? Math.round(verdes.reduce((a, b) => a + b, 0) / verdes.length) : 0;
+  const pct = Math.round(conocidas / d.length * 100);
+  return [
+    ["Oportunidades de cruce", cruces, `Veces que pasó a verde · duración media ${prom} s`],
+    ["Acercamientos a menos de 50 cm", acerc, riesgo ? `${riesgo} ocurrieron con la señal en verde` : "Ninguno durante el verde", riesgo > 0],
+    ["Señal identificada", `${pct} %`, pct < 90 ? "Revisar encuadre o luz de la cámara" : "Lectura estable de la cámara", pct < 90],
+    ["Presencia detectada", `${Math.round(d.filter((s) => s.pir).length / d.length * 100)} %`, "Porcentaje de lecturas con movimiento"],
+  ];
+}
+
+/* ---------- Dibujo ---------- */
+const NS = "http://www.w3.org/2000/svg";
+function el(tipo, a, texto) {
+  const e = document.createElementNS(NS, tipo);
+  for (const [k, v] of Object.entries(a)) e.setAttribute(k, v);
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+function lienzo(caja, alto) {
+  const ancho = Math.max(240, $(caja).clientWidth - 24);
+  return [el("svg", { viewBox:`0 0 ${ancho} ${alto}`, height:alto }), ancho];
+}
+function linea(caja, d, leer, max, color, umbral) {
+  const [svg, w] = lienzo(caja, 140);
+  const x = (i) => 30 + i / Math.max(1, d.length - 1) * (w - 34);
+  const y = (v) => 8 + (1 - v / max) * 108;
+  for (let k = 0; k <= 4; k++) {
+    const v = max * k / 4;
+    svg.append(el("line", { x1:30, x2:w - 4, y1:y(v), y2:y(v), stroke:"var(--suave)" }), el("text", { x:24, y:y(v) + 4, "text-anchor":"end" }, v));
+  }
+  if (umbral) svg.append(el("line", { x1:30, x2:w - 4, y1:y(umbral), y2:y(umbral), stroke:"var(--rojo)", "stroke-dasharray":"4 3" }));
+  let ruta = "", abierto = false;
+  d.forEach((s, i) => {
+    const v = leer(s);
+    if (v === null) { abierto = false; return; }
+    ruta += `${abierto ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)} `;
+    abierto = true;
+  });
+  svg.append(el("path", { d:ruta, fill:"none", stroke:color, "stroke-width":1.8, "stroke-linejoin":"round" }),
+             el("text", { x:30, y:134 }, hora(d[0].t)), el("text", { x:w - 4, y:134, "text-anchor":"end" }, hora(d.at(-1).t)));
+  $(caja).replaceChildren(svg);
+}
+function franjas(d) {
+  const [svg, w] = lienzo("g-sen", 74);
+  const ancho = (w - 62) / d.length;
+  svg.append(el("text", { x:0, y:21 }, "Señal"), el("text", { x:0, y:49 }, "Presencia"));
+  d.forEach((s, i) => {
+    const r = el("rect", { x:62 + i * ancho, y:6, width:ancho + .6, height:22, fill:COLOR[s.luz] });
+    r.append(el("title", {}, `${hora(s.t)} · ${NOMBRE[s.luz]}`));
+    svg.append(r, el("rect", { x:62 + i * ancho, y:36, width:ancho + .6, height:18, fill:s.pir ? "var(--acento)" : "var(--suave)" }));
+  });
+  svg.append(el("text", { x:62, y:70 }, hora(d[0].t)), el("text", { x:w, y:70, "text-anchor":"end" }, hora(d.at(-1).t)));
+  $("g-sen").replaceChildren(svg);
+}
+
+/* Foto simulada 640x480 */
+const lienzoFoto = document.createElement("canvas");
+lienzoFoto.width = 640; lienzoFoto.height = 480;
+function fotoSimulada(s) {
+  const g = lienzoFoto.getContext("2d");
+  const f = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  f("#aebdca", 0, 0, 640, 250); f("#8d867d", 0, 150, 190, 130); f("#9a938a", 470, 120, 170, 160); f("#4b4f55", 0, 270, 640, 210);
+  for (let x = 20; x < 640; x += 90) f("#d9dcdf", x, 330, 52, 150);
+  f("#3a3d42", 312, 200, 16, 210); f("#16181c", 270, 40, 100, 180);
+  const luz = (y, c, on) => { g.fillStyle = on ? c : "#2b2e33"; g.beginPath(); g.arc(320, y, 24, 0, 7); g.fill(); };
+  luz(75, "#ff453a", s.luz === "ROJO"); luz(130, "#ffb020", s.luz === "AMARILLO"); luz(185, "#30d158", s.luz === "VERDE");
+  f("rgba(0,0,0,.6)", 0, 0, 640, 26);
+  g.fillStyle = "#fff"; g.font = "14px sans-serif"; g.fillText(`IMAGEN SIMULADA  640x480  ${hora(s.t)}`, 8, 18);
+  return lienzoFoto.toDataURL("image/jpeg", .85);
+}
+
+let filtro = "todo";
+function pintar() {
+  const d = datos.slice(-Number($("rango").value));
+  const s = d.at(-1);
+  $("reloj").textContent = hora(s.t);
+
+  let desde = s.t;
+  for (let i = datos.length - 1; i >= 0 && datos[i].luz === s.luz; i--) desde = datos[i].t;
+  $("k-senal").textContent = NOMBRE[s.luz];
+  $("k-senal-n").textContent = `Hace ${Math.round((s.t - desde) / 1000)} s`;
+  $("k-senal-caja").style.borderLeftColor = COLOR[s.luz];
+  $("k-dist").textContent = s.dist < 0 ? "—" : `${s.dist} cm`;
+  $("k-dist-n").textContent = s.dist < 0 ? "Sin objeto en 2 m" : s.dist < 50 ? "Muy cerca" : s.dist < 150 ? "Cerca" : "Despejado";
+  $("arco").style.strokeDasharray = `${s.dist < 0 ? 0 : Math.min(100, s.dist / 2)} 100`;
+  $("k-pir").textContent = s.pir ? "Detectada" : "No";
+  $("k-pir-n").textContent = `${d.filter((x, i) => x.pir && !d[i - 1]?.pir).length} activaciones`;
+  $("k-hum").textContent = `${s.hum} %`;
+  $("k-hum-n").textContent = s.hum < 10 ? "Seco" : s.hum < 40 ? "Llovizna" : s.hum < 70 ? "Lluvia moderada" : "Lluvia fuerte";
+  $("k-conf").textContent = `${Math.round(s.conf * 100)} %`;
+
+  $("foto").src = $("grande").src = fotoSimulada(s);
+  $("foto-edad").textContent = "Actualizada hace instantes";
+  $("foto-hora").textContent = hora(s.t);
+  $("foto-res").textContent = `${NOMBRE[s.luz]} (${Math.round(s.conf * 100)} %)`;
+  $("foto-tam").textContent = "640 × 480";
+  $("d-cam").textContent = "hace 2 s";
+
+  const ev = derivarEventos(d).filter((e) => filtro === "todo" || e.grupo === filtro);
+  $("n-eventos").textContent = `${ev.length} eventos`;
+  const lista = $("eventos"), scroll = lista.scrollTop;
+  lista.replaceChildren(...ev.map((e) => {
+    const li = document.createElement("li");
+    li.className = e.clase;
+    for (const [tag, txt] of [["i", ""], ["b", e.titulo], ["time", hora(e.t)], ["p", e.detalle]]) {
+      const x = document.createElement(tag); x.textContent = txt; li.append(x);
+    }
+    return li;
+  }));
+  lista.scrollTop = scroll;
+
+  $("periodo").textContent = $("rango").selectedOptions[0].text;
+  $("insights").replaceChildren(...resumen(d).map(([titulo, valor, nota, alerta]) => {
+    const li = document.createElement("li");
+    const a = document.createElement("b"), b = document.createElement("em"), c = document.createElement("span");
+    a.textContent = titulo; b.textContent = valor; c.textContent = nota; b.className = alerta ? "alerta" : "";
+    li.append(a, b, c);
+    return li;
+  }));
+
+  linea("g-dist", d, (x) => x.dist < 0 ? null : x.dist, 200, "var(--serie2)", 50);
+  linea("g-hum", d, (x) => x.hum, 100, "var(--acento)");
+  franjas(d);
+}
+
+function variante(v) {
+  document.body.dataset.v = v;
+  document.querySelectorAll(".selector button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
+  pintar();
+}
+document.querySelectorAll(".selector button").forEach((b) => b.addEventListener("click", () => variante(b.dataset.v)));
+document.querySelectorAll(".filtros button").forEach((b) => b.addEventListener("click", () => {
+  filtro = b.dataset.f;
+  document.querySelectorAll(".filtros button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  $("eventos").scrollTop = 0;
+  pintar();
+}));
+$("rango").addEventListener("change", pintar);
+$("foto").addEventListener("click", () => $("visor").showModal());
+$("visor").addEventListener("click", () => $("visor").close());
+addEventListener("resize", pintar);
+
+variante(["#a", "#b", "#c"].includes(location.hash) ? location.hash[1] : "a");
+setInterval(() => {
+  datos.push(muestra(n++, Date.now()));
+  datos.shift();
+  pintar();
+}, PASO);
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.6 Chrome/144.0.7559.236 Electron/40.8.4 Safari/537.36" version="29.6.6">
+  <diagram id="semaforo-iot-v2" name="Arquitectura">
+    <mxGraphModel dx="1514" dy="765" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1640" pageHeight="850" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c2" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#232F3E;" value="Asistente de semáforos para personas ciegas – Arquitectura IoT serverless en AWS (2 ESP32 + Gemini + monitoreo web)" vertex="1">
+          <mxGeometry height="36" width="1500" x="20" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#545B64;" value="Línea continua negra: solicitud o datos · Línea punteada azul: respuesta · Línea punteada gris: servicios de apoyo · Números: flujo de la foto · Letras A: telemetría · Letras B: monitoreo web" vertex="1">
+          <mxGeometry height="22" width="1500" x="20" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_corporate_data_center;strokeColor=#7D8998;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#5A6C86;dashed=0;" value="Usuario y dispositivos" vertex="1">
+          <mxGeometry height="730" width="280" x="20" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#232F3E;dashed=0;" value="AWS Cloud" vertex="1">
+          <mxGeometry height="730" width="1000" x="350" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_region;strokeColor=#00A4A6;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=1;" value="Región (ej. us-east-1)" vertex="1">
+          <mxGeometry height="670" width="950" x="375" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#232F3E;strokeColor=#232F3E;arcSize=20;" value="" vertex="1">
+          <mxGeometry height="100" width="44" x="170" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D13212;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="180" y="116" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F2C500;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="180" y="146" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#1D8102;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="180" y="176" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#232F3E;" value="Semáforo" vertex="1">
+          <mxGeometry height="30" width="70" x="222" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#7AA116;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.iot_thing_freertos_device;" value="" vertex="1">
+          <mxGeometry height="78" width="78" x="170" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="c12t" parent="1" style="text;html=1;align=right;verticalAlign=middle;fontSize=12;fontColor=#232F3E;" value="&lt;b&gt;ESP32-CAM&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#545B64&quot;&gt;OV2640 + WiFi&lt;br&gt;foto cada 5 s con actividad&lt;br&gt;60 s en reposo&lt;/font&gt;" vertex="1">
+          <mxGeometry height="70" width="130" x="30" y="255" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#7AA116;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.iot_thing_freertos_device;" value="" vertex="1">
+          <mxGeometry height="78" width="78" x="170" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="c13t" parent="1" style="text;html=1;align=right;verticalAlign=middle;fontSize=12;fontColor=#232F3E;" value="&lt;b&gt;ESP32 controlador&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#545B64&quot;&gt;WiFi · sensores y actuadores&lt;/font&gt;" vertex="1">
+          <mxGeometry height="70" width="130" x="30" y="405" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2F3F3;strokeColor=#879196;fontSize=11;fontColor=#232F3E;arcSize=12;" value="&lt;b&gt;Actuadores&lt;/b&gt;&lt;br&gt;Buzzer: semáforo, peatones y lluvia&lt;br&gt;Servomotor: objetos cercanos" vertex="1">
+          <mxGeometry height="80" width="120" x="170" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2F3F3;strokeColor=#879196;fontSize=11;fontColor=#232F3E;arcSize=12;" value="&lt;b&gt;Sensores&lt;/b&gt;&lt;br&gt;HC-SR04 (distancia)&lt;br&gt;PIR HC-SR501&lt;br&gt;Lluvia FC-37" vertex="1">
+          <mxGeometry height="80" width="120" x="30" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.user;" value="Persona con&lt;br&gt;discapacidad visual" vertex="1">
+          <mxGeometry height="40" width="40" x="210" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" parent="1" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.iot_core;" value="&lt;b&gt;AWS IoT Core&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#545B64&quot;&gt;Broker MQTT (TLS 8883)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="78" width="78" x="420" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#7AA116;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.rule;" value="&lt;b&gt;regla_foto&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#545B64&quot;&gt;SELECT encode(*, 'base64') AS imagen,&lt;br&gt;topic(2) AS id&lt;br&gt;FROM 'semaforo/+/foto'&lt;/font&gt;" vertex="1">
+          <mxGeometry height="78" width="46" x="590" y="198" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#7AA116;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.rule;" value="&lt;b&gt;regla_sensores&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#545B64&quot;&gt;SELECT *, topic(2) AS id, timestamp() AS ts,&lt;br&gt;floor(timestamp()/1000)+86400 AS ttl&lt;br&gt;FROM 'semaforo/+/sensores'&lt;/font&gt;" vertex="1">
+          <mxGeometry height="78" width="46" x="560" y="402" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" parent="1" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" value="&lt;b&gt;AWS Lambda&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#545B64&quot;&gt;analisis-semaforo&lt;br&gt;Python · ARM64&lt;/font&gt;" vertex="1">
+          <mxGeometry height="78" width="78" x="760" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4285F4;strokeWidth=2;fontSize=12;fontColor=#232F3E;arcSize=10;" value="&lt;b&gt;Google Gemini Flash&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#545B64&quot;&gt;Gemini API (Google AI Studio)&lt;br&gt;Externo a AWS&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="170" x="1400" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" parent="1" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#DD344C;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.secrets_manager;" value="&lt;b&gt;AWS Secrets Manager&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#545B64&quot;&gt;API key de Gemini&lt;/font&gt;" vertex="1">
+          <mxGeometry height="78" width="78" x="930" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" parent="1" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;" value="&lt;b&gt;CloudWatch&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#545B64&quot;&gt;Logs + alarma de costo&lt;/font&gt;" vertex="1">
+          <mxGeometry height="78" width="78" x="1100" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" parent="1" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#3B48CC;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;" value="&lt;b&gt;Amazon DynamoDB&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#545B64&quot;&gt;lecturas (TTL 24 h)&lt;br&gt;y última foto&lt;/font&gt;" vertex="1">
+          <mxGeometry height="78" width="78" x="760" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" parent="1" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" value="&lt;b&gt;AWS Lambda&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#545B64&quot;&gt;monitoreo-web&lt;br&gt;HTML en / · datos en /datos&lt;/font&gt;" vertex="1">
+          <mxGeometry height="78" width="78" x="920" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" parent="1" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;" value="&lt;b&gt;Amazon API Gateway&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#545B64&quot;&gt;HTTP API (HTTPS)&lt;br&gt;sin autenticación (demo)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="78" width="78" x="1080" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="c30" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.user;" value="&lt;b&gt;Operador&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#545B64&quot;&gt;navegador (celular o PC)&lt;br&gt;se actualiza cada 3 s&lt;/font&gt;" vertex="1">
+          <mxGeometry height="50" width="50" x="1420" y="494" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" edge="1" parent="1" source="c13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#232F3E;strokeWidth=2;fontColor=#232F3E;exitX=1;exitY=0.7;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.9;entryDx=0;entryDy=0;entryPerimeter=0;" target="c20" value="A1. Telemetría (MQTT)&lt;div&gt;10 s reposo · 2 s presencia&lt;/div&gt;">
+          <mxGeometry relative="1" as="geometry" x="-0.5"><Array as="points"><mxPoint x="385" y="455" /><mxPoint x="385" y="330" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="f2" edge="1" parent="1" source="c12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#232F3E;strokeWidth=2;fontColor=#232F3E;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.26;entryDx=0;entryDy=0;entryPerimeter=0;" target="c20" value="1. Foto (MQTT)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" edge="1" parent="1" source="c20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#232F3E;strokeWidth=2;fontColor=#232F3E;exitX=1;exitY=0.26;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="c21" value="2">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="550" y="280" /><mxPoint x="550" y="237" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="f4" edge="1" parent="1" source="c20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#232F3E;strokeWidth=2;fontColor=#232F3E;exitX=1;exitY=0.9;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c22" value="A2">
+          <mxGeometry relative="1" as="geometry" x="0.1">
+            <Array as="points"><mxPoint x="525" y="330" /><mxPoint x="525" y="370" /><mxPoint x="583" y="370" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="f5" edge="1" parent="1" source="c21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#232F3E;strokeWidth=2;fontColor=#232F3E;" target="c23" value="3. Invoca">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f6" edge="1" parent="1" source="c23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#232F3E;strokeWidth=2;fontColor=#232F3E;exitX=1;exitY=0.3;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" target="c24" value="4. Foto + prompt (HTTPS)">
+          <mxGeometry relative="1" as="geometry" x="0.6">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="f7" edge="1" parent="1" source="c24" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#147EBA;strokeWidth=2;dashed=1;fontColor=#147EBA;exitX=0;exitY=0.7;exitDx=0;exitDy=0;entryX=1;entryY=0.7;entryDx=0;entryDy=0;" target="c23" value="5. {luz, confianza}">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f8" edge="1" parent="1" source="c23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#879196;strokeWidth=1.5;dashed=1;fontColor=#545B64;exitX=1;exitY=0.65;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c25" value="API key">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f9" edge="1" parent="1" source="c23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#147EBA;strokeWidth=2;dashed=1;fontColor=#147EBA;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="c20" value="6. Publica resultado (MQTT)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="780" y="170" /><mxPoint x="459" y="170" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="f10" edge="1" parent="1" source="c20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#147EBA;strokeWidth=2;dashed=1;fontColor=#147EBA;exitX=0;exitY=0.55;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.25;entryDx=0;entryDy=0;entryPerimeter=0;" target="c13" value="7. Resultado&lt;div&gt;(suscripción)&lt;/div&gt;">
+          <mxGeometry relative="1" as="geometry" x="0.2"><Array as="points"><mxPoint x="325" y="303" /><mxPoint x="325" y="420" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="f12" edge="1" parent="1" source="c22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#232F3E;strokeWidth=2;fontColor=#232F3E;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="c27" value="A3. Guarda lectura">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="680" y="441" /><mxPoint x="680" y="519" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="f13" edge="1" parent="1" source="c28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#232F3E;strokeWidth=2;fontColor=#232F3E;" target="c27" value="B3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f14" edge="1" parent="1" source="c29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#232F3E;strokeWidth=2;fontColor=#232F3E;" target="c28" value="B2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f15" edge="1" parent="1" source="c30" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#232F3E;strokeWidth=2;fontColor=#232F3E;" target="c29" value="B1. HTTPS: monitoreo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f16" edge="1" parent="1" source="c23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#879196;strokeWidth=1.5;dashed=1;fontColor=#545B64;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="c26" value="Logs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="c7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#879196;strokeWidth=1.5;dashed=1;fontColor=#545B64;" target="c12" value="ve la luz">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="c13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#232F3E;strokeWidth=2;fontColor=#232F3E;exitX=0.75;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c14" value="Activa">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="c15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;startFill=1;fontSize=11;strokeColor=#232F3E;strokeWidth=2;fontColor=#232F3E;startArrow=none;exitX=0.5;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="c13" value="Lecturas">
+          <mxGeometry relative="1" as="geometry" x="-0.4"><Array as="points"><mxPoint x="90" y="520" /><mxPoint x="190" y="520" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="c14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#232F3E;strokeWidth=2;fontColor=#232F3E;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c16" value="Sonidos y vibración">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fontSize=10;fillColor=#F7F9FA;strokeColor=#CCD3D9;fontColor=#232F3E;arcSize=4;" value="&lt;b&gt;Seguridad (demo)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&amp;bull; Certificado X.509 por dispositivo (ESP32-CAM y ESP32)&lt;br&gt;&amp;bull; IoT Policy mínima: CAM publica en semaforo/{id}/foto; controlador publica en semaforo/{id}/sensores y se suscribe a semaforo/{id}/resultado&lt;br&gt;&amp;bull; API key de Gemini en Secrets Manager, no en el código&lt;br&gt;&amp;bull; Lambda de monitoreo: solo lectura de DynamoDB&lt;br&gt;&amp;bull; Monitoreo web sin autenticación" vertex="1">
+          <mxGeometry height="130" width="290" x="410" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fontSize=10;fillColor=#F7F9FA;strokeColor=#CCD3D9;fontColor=#232F3E;arcSize=4;" value="&lt;b&gt;Costo y límites&lt;/b&gt;&lt;br&gt;&lt;br&gt;&amp;bull; Serverless: se paga por uso&lt;br&gt;&amp;bull; Gemini cobra por tokens de entrada (imagen) y salida; prompt corto y respuesta JSON&lt;br&gt;&amp;bull; Foto QVGA JPEG: máx. 60 KB en la CAM, 100 KB en Lambda, 128 KB por mensaje MQTT&lt;br&gt;&amp;bull; Lambda ARM64, 256 MB; DynamoDB on-demand&lt;br&gt;&amp;bull; Sin VPC ni NAT Gateway" vertex="1">
+          <mxGeometry height="130" width="290" x="720" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fontSize=10;fillColor=#F7F9FA;strokeColor=#CCD3D9;fontColor=#232F3E;arcSize=4;" value="&lt;b&gt;Respuesta y seguridad vial&lt;/b&gt;&lt;br&gt;&lt;br&gt;&amp;bull; Gemini responde {&quot;luz&quot;:&quot;ROJO|AMARILLO|VERDE|DESCONOCIDO&quot;,&quot;confianza&quot;:0.0-1.0}&lt;br&gt;&amp;bull; El buzzer suena distinto según el color&lt;br&gt;&amp;bull; DESCONOCIDO o confianza baja: sonido de &quot;no cruzar&quot;&lt;br&gt;&amp;bull; Prototipo de apoyo: no reemplaza bastón ni guía" vertex="1">
+          <mxGeometry height="130" width="290" x="1020" y="630" as="geometry" />
+        </mxCell>
+      <mxCell id="f17" edge="1" parent="1" source="c23" target="c27" value="Guarda&lt;div&gt;última foto&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;strokeColor=#232F3E;strokeWidth=2;fontColor=#232F3E;exitX=1;exitY=0.9;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="870" y="270" /><mxPoint x="870" y="460" /><mxPoint x="819" y="460" /></Array></mxGeometry></mxCell></root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
