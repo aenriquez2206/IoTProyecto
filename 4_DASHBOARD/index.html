@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitor del asistente de semáforos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <h1>Asistente de semáforos</h1>
+    <p class="sub">Monitoreo casi en vivo · ESP32-CAM + ESP32 controlador</p>
+  </div>
+  <div class="status-row" aria-live="polite">
+    <span class="chip" id="chip-ctrl" data-tone="na"><span class="dot"></span>Controlador: <span id="chip-ctrl-txt">—</span></span>
+    <span class="chip" id="chip-cam" data-tone="na"><span class="dot"></span>Cámara: <span id="chip-cam-txt">—</span></span>
+    <span class="chip" id="chip-modo" data-tone="info"><span class="dot"></span><span id="chip-modo-txt">Demo</span></span>
+  </div>
+</header>
+
+<div class="banner" id="error" role="alert" hidden></div>
+
+<main class="grid">
+
+  <section class="card c-cam" aria-labelledby="t-cam">
+    <h2 id="t-cam">Cámara · último cuadro</h2>
+    <figure class="frame">
+      <div class="frame-img">
+        <img id="cam-img" alt="Última foto tomada por la ESP32-CAM" hidden>
+        <div class="empty" id="cam-empty">Esperando la primera foto…</div>
+        <span class="live-badge" id="live-badge" data-state="old">CASI EN VIVO</span>
+      </div>
+      <figcaption class="frame-meta">
+        <span>Tomada: <b id="cam-age">—</b></span>
+        <span>Peso: <b id="cam-size">—</b></span>
+        <span>Resolución: <b id="cam-res">—</b></span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <div class="stack c-luz">
+  <section class="card" aria-labelledby="t-luz">
+    <h2 id="t-luz">Semáforo detectado</h2>
+    <div class="luz-wrap" id="luz-card" data-tone="na">
+      <div class="tl" aria-hidden="true">
+        <span class="bulb r" id="b-rojo"></span>
+        <span class="bulb y" id="b-amarillo"></span>
+        <span class="bulb g" id="b-verde"></span>
+      </div>
+      <div class="luz-info">
+        <p class="big-state" id="luz-txt" aria-live="polite">—</p>
+        <p class="advice" id="luz-advice">—</p>
+        <p class="conf">Confianza: <b id="luz-conf">—</b></p>
+        <div class="progress" aria-hidden="true"><i id="luz-bar"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="t-dev">
+    <h2 id="t-dev">Dispositivos</h2>
+    <dl class="kv">
+      <dt>Última telemetría</dt><dd id="dev-age">—</dd>
+      <dt>Señal WiFi</dt><dd id="dev-rssi">—</dd>
+      <dt>Encendido hace</dt><dd id="dev-up">—</dd>
+      <dt>Firmware</dt><dd id="dev-fw">—</dd>
+    </dl>
+  </section>
+  </div>
+
+  <section class="card c-pres" aria-labelledby="t-pres">
+    <h2 id="t-pres">Presencia y distancia</h2>
+    <div class="pres-row" id="pres-row" data-tone="na">
+      <span class="pres-dot" aria-hidden="true"></span>
+      <span class="pres-text" id="pres-txt" aria-live="polite">—</span>
+    </div>
+    <div id="dist-card" data-tone="na">
+      <div class="readout">
+        <span class="num" id="dist-num">—</span><span class="unit">cm</span>
+        <span class="tag" id="dist-tag">—</span>
+      </div>
+      <div class="scale" aria-hidden="true">
+        <span class="z-danger" style="width:12.5%"></span>
+        <span class="z-warn" style="width:25%"></span>
+        <span class="z-ok" style="width:62.5%"></span>
+      </div>
+      <div class="marker-track" aria-hidden="true"><span class="marker" id="dist-marker" style="left:0"></span></div>
+      <div class="scale-labels" aria-hidden="true"><span>0</span><span>20</span><span>40</span><span>60 cm</span></div>
+    </div>
+    <p class="note">El sensor PIR solo indica si hay movimiento (sí/no). La distancia es la del objeto más cercano medida por el sensor ultrasónico HC-SR04.</p>
+  </section>
+
+  <section class="card c-lluvia" aria-labelledby="t-lluvia">
+    <h2 id="t-lluvia">Lluvia</h2>
+    <div id="rain-card" data-tone="na">
+      <div class="readout">
+        <span class="num" id="rain-num">—</span><span class="unit">%</span>
+        <span class="tag" id="rain-tag">—</span>
+      </div>
+      <div class="scale" aria-hidden="true">
+        <span class="z-ok" style="width:10%"></span>
+        <span class="z-info" style="width:30%"></span>
+        <span class="z-warn" style="width:30%"></span>
+        <span class="z-danger" style="width:30%"></span>
+      </div>
+      <div class="marker-track" aria-hidden="true"><span class="marker" id="rain-marker" style="left:0"></span></div>
+      <div class="scale-labels" aria-hidden="true"><span>Seco</span><span>Llovizna</span><span>Moderada</span><span>Fuerte</span></div>
+    </div>
+    <p class="note">Lectura cruda del sensor (ADC 0–4095): <b id="rain-raw">—</b></p>
+  </section>
+
+  <section class="card c-act" aria-labelledby="t-act">
+    <h2 id="t-act">Actuadores</h2>
+    <svg class="dial" viewBox="0 0 120 70" role="img" aria-label="Ángulo del servo">
+      <path class="track" d="M 12 62 A 48 48 0 0 1 108 62"/>
+      <line class="needle" id="servo-needle" x1="60" y1="62" x2="60" y2="22" stroke="currentColor" stroke-linecap="round"/>
+    </svg>
+    <dl class="kv">
+      <dt>Servo</dt><dd id="servo-txt">—</dd>
+      <dt>Buzzer</dt><dd id="buzzer-txt">—</dd>
+    </dl>
+  </section>
+
+  <section class="card c-hist" aria-labelledby="t-hist">
+    <h2 id="t-hist">Historial reciente</h2>
+    <div class="spark-title"><span>Distancia</span><b id="h-dist">—</b></div>
+    <svg class="spark" id="sp-dist" viewBox="0 0 120 36" preserveAspectRatio="none" role="img" aria-label="Historial de distancia"></svg>
+    <div class="spark-title"><span>Lluvia</span><b id="h-rain">—</b></div>
+    <svg class="spark" id="sp-rain" viewBox="0 0 120 36" preserveAspectRatio="none" role="img" aria-label="Historial de lluvia"></svg>
+  </section>
+
+  <section class="card c-feed" aria-labelledby="t-feed">
+    <h2 id="t-feed">Eventos</h2>
+    <ul class="feed" id="feed" aria-live="polite"><li class="empty" data-tone="na">Sin eventos todavía.</li></ul>
+  </section>
+
+  <section class="card c-demo" id="demo" aria-labelledby="t-demo">
+    <h2 id="t-demo">Controles de demo</h2>
+    <div class="demo-grid">
+      <label class="inline"><input type="checkbox" id="d-auto" checked> Simulación automática</label>
+      <label>Semáforo
+        <select id="d-luz">
+          <option>ROJO</option><option>AMARILLO</option><option>VERDE</option><option>DESCONOCIDO</option>
+        </select>
+      </label>
+      <label class="inline"><input type="checkbox" id="d-pres" checked> Presencia (PIR)</label>
+      <label>Distancia <output id="o-dist">45 cm</output>
+        <input type="range" id="d-dist" min="2" max="60" value="45">
+      </label>
+      <label class="inline"><input type="checkbox" id="d-null"> Sin eco (fuera de rango)</label>
+      <label>Lluvia <output id="o-rain">5 %</output>
+        <input type="range" id="d-rain" min="0" max="100" value="5">
+      </label>
+    </div>
+  </section>
+
+  <p class="footer">Prototipo de apoyo: no reemplaza el bastón ni al guía. · Datos de demostración en modo Demo.</p>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ================= CONFIGURACIÓN ================= */
+  const CONFIG = {
+    MODO: 'demo',                       // 'demo' (sin AWS) | 'aws'
+    API_URL: 'https://TU-API-ID.execute-api.us-east-1.amazonaws.com/datos',
+    INTERVALO_MS: 3000,                 // cada cuánto se consulta
+    OFFLINE_CTRL_S: 30,                 // controlador sin telemetría
+    OFFLINE_CAM_S: 150,                 // cámara sin fotos
+    CONF_MIN: 0.6,                      // bajo esto: "no pude ver el semáforo"
+    LLUVIA: { llovizna: 10, moderada: 40, fuerte: 70 },   // % de lluvia_pct
+    DIST: { muyCerca: 20, cerca: 40, max: 60 }            // cm (OE2: hasta 60 cm)
+  };
+
+  /* ================= UTILIDADES ================= */
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const pad = n => String(n).padStart(2, '0');
+  const hora = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); };
+  const segDesde = ts => Math.max(0, Math.round((Date.now() - ts) / 1000));
+  function edad(ts) {
+    if (!ts) return '—';
+    const s = segDesde(ts);
+    if (s < 60) return 'hace ' + s + ' s';
+    if (s < 3600) return 'hace ' + Math.floor(s / 60) + ' min';
+    return 'hace ' + Math.floor(s / 3600) + ' h';
+  }
+  function duracion(s) {
+    if (s == null) return '—';
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    return h > 0 ? h + ' h ' + m + ' min' : m + ' min ' + (s % 60) + ' s';
+  }
+  const setTone = (el, tone) => { el.dataset.tone = tone; };
+
+  function nivelLluvia(p) {
+    if (p == null) return { k: 'na', txt: 'Sin lectura', tone: 'na' };
+    if (p < CONFIG.LLUVIA.llovizna) return { k: 'seco', txt: 'Seco', tone: 'ok' };
+    if (p < CONFIG.LLUVIA.moderada) return { k: 'llovizna', txt: 'Llovizna (poca)', tone: 'info' };
+    if (p < CONFIG.LLUVIA.fuerte) return { k: 'moderada', txt: 'Lluvia moderada', tone: 'warn' };
+    return { k: 'fuerte', txt: 'Lluvia fuerte', tone: 'danger' };
+  }
+  function zonaDist(d) {
+    if (d == null) return { k: 'na', txt: 'Sin eco / fuera de rango', tone: 'na' };
+    if (d < CONFIG.DIST.muyCerca) return { k: 'muycerca', txt: 'Muy cerca', tone: 'danger' };
+    if (d < CONFIG.DIST.cerca) return { k: 'cerca', txt: 'Cerca', tone: 'warn' };
+    return { k: 'despejado', txt: 'Despejado', tone: 'ok' };
+  }
+  const LUCES = {
+    ROJO:        { tone: 'danger', txt: 'Rojo',        advice: 'Espere, no cruce.' },
+    AMARILLO:    { tone: 'warn',   txt: 'Amarillo',    advice: 'Precaución: no inicie el cruce.' },
+    VERDE:       { tone: 'ok',     txt: 'Verde',       advice: 'Puede cruzar con cuidado.' },
+    DESCONOCIDO: { tone: 'na',     txt: 'Desconocido', advice: 'No pude ver el semáforo, no cruce.' }
+  };
+
+  /* ================= EVENTOS ================= */
+  const feed = [];
+  function evento(txt, tone) {
+    feed.unshift({ txt, tone: tone || 'info', ts: Date.now() });
+    feed.length = Math.min(feed.length, 12);
+    const ul = $('feed');
+    ul.innerHTML = '';
+    feed.forEach(e => {
+      const li = document.createElement('li');
+      li.dataset.tone = e.tone;
+      const t = document.createElement('time');
+      t.textContent = hora(e.ts);
+      li.append(t, document.createTextNode(e.txt));
+      ul.appendChild(li);
+    });
+  }
+  const prev = {};
+  function detectarCambios(d, luzEf) {
+    const s = d.sensores || {};
+    const z = zonaDist(s.distancia_cm).k, l = nivelLluvia(s.lluvia_pct).k;
+    if (prev.listo) {
+      if (luzEf !== prev.luz) evento('Semáforo: ' + LUCES[luzEf].txt, LUCES[luzEf].tone);
+      if (s.presencia !== prev.pres) evento(s.presencia ? 'Presencia detectada' : 'Sin presencia', s.presencia ? 'warn' : 'ok');
+      if (z !== prev.zona && z !== 'na') evento('Distancia: ' + zonaDist(s.distancia_cm).txt + ' (' + s.distancia_cm + ' cm)', zonaDist(s.distancia_cm).tone);
+      if (l !== prev.lluvia && l !== 'na') evento('Lluvia: ' + nivelLluvia(s.lluvia_pct).txt, nivelLluvia(s.lluvia_pct).tone);
+    } else {
+      evento('Monitor iniciado (' + (CONFIG.MODO === 'demo' ? 'modo demo' : 'modo AWS') + ')', 'info');
+    }
+    Object.assign(prev, { listo: true, luz: luzEf, pres: s.presencia, zona: z, lluvia: l });
+  }
+
+  /* ================= DIBUJO ================= */
+  function spark(svg, vals, max) {
+    const W = 120, H = 36;
+    let line = '', area = '', start = null, last = null;
+    const n = vals.length;
+    vals.forEach((v, i) => {
+      const x = n > 1 ? (i / (n - 1)) * W : W;
+      if (v == null) { start = null; return; }
+      const y = H - clamp(v / max, 0, 1) * (H - 2) - 1;
+      line += (start === null ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+      if (start === null) start = x;
+      last = x;
+    });
+    svg.innerHTML = line
+      ? '<path class="area" d="' + line + 'L' + last.toFixed(1) + ' ' + H + ' L' + start.toFixed(1) + ' ' + H + ' Z"/>' +
+        '<path class="line" d="' + line + '"/>'
+      : '';
+  }
+
+  /* ================= RENDER ================= */
+  let ultimaFotoTs = 0;
+  let ultimoCam = null, ultimoSens = null;
+
+  function render(d) {
+    const c = d.camara || null, s = d.sensores || null;
+    ultimoCam = c; ultimoSens = s;
+
+    // cámara
+    if (c) {
+      const src = c.foto_src || (c.foto_b64 ? 'data:image/jpeg;base64,' + c.foto_b64 : null);
+      if (src && c.ts !== ultimaFotoTs) {
+        $('cam-img').src = src;
+        ultimaFotoTs = c.ts;
+      }
+      if ($('cam-img').getAttribute('src')) { $('cam-img').hidden = false; $('cam-empty').hidden = true; }
+      $('cam-size').textContent = c.bytes ? (c.bytes / 1024).toFixed(1) + ' KB' : '—';
+      $('cam-res').textContent = c.ancho ? c.ancho + '×' + c.alto : '—';
+    }
+
+    // semáforo (resultado de Gemini)
+    const conf = c && c.confianza != null ? c.confianza : null;
+    let luzEf = 'DESCONOCIDO';
+    if (c && LUCES[c.luz] && conf != null && conf >= CONFIG.CONF_MIN) luzEf = c.luz;
+    const L = LUCES[luzEf];
+    setTone($('luz-card'), L.tone);
+    $('luz-txt').textContent = L.txt;
+    $('luz-advice').textContent = L.advice;
+    $('luz-conf').textContent = conf != null ? Math.round(conf * 100) + ' %' : '—';
+    $('luz-bar').style.width = (conf != null ? Math.round(conf * 100) : 0) + '%';
+    $('b-rojo').classList.toggle('on', luzEf === 'ROJO');
+    $('b-amarillo').classList.toggle('on', luzEf === 'AMARILLO');
+    $('b-verde').classList.toggle('on', luzEf === 'VERDE');
+
+    if (s) {
+      // presencia + distancia
+      const z = zonaDist(s.distancia_cm);
+      const hayDist = s.distancia_cm != null;
+      let txt, tone;
+      if (s.presencia && hayDist) { txt = 'Posible persona a ' + s.distancia_cm + ' cm (' + (s.distancia_cm / 100).toFixed(1) + ' m)'; tone = z.tone === 'ok' ? 'warn' : z.tone; }
+      else if (s.presencia) { txt = 'Movimiento detectado (sin medida de distancia)'; tone = 'warn'; }
+      else { txt = 'Sin personas detectadas'; tone = 'ok'; }
+      setTone($('pres-row'), tone);
+      $('pres-txt').textContent = txt;
+      setTone($('dist-card'), z.tone);
+      $('dist-num').textContent = hayDist ? s.distancia_cm : '—';
+      $('dist-tag').textContent = z.txt;
+      $('dist-marker').style.left = (hayDist ? clamp(s.distancia_cm / CONFIG.DIST.max, 0, 1) * 100 : 0) + '%';
+      $('dist-marker').style.visibility = hayDist ? 'visible' : 'hidden';
+
+      // lluvia
+      const r = nivelLluvia(s.lluvia_pct);
+      setTone($('rain-card'), r.tone);
+      $('rain-num').textContent = s.lluvia_pct != null ? s.lluvia_pct : '—';
+      $('rain-tag').textContent = r.txt;
+      $('rain-marker').style.left = (s.lluvia_pct != null ? clamp(s.lluvia_pct, 0, 100) : 0) + '%';
+      $('rain-raw').textContent = s.lluvia_raw != null ? s.lluvia_raw : '—';
+
+      // actuadores
+      const deg = clamp(s.servo_deg || 0, 0, 180);
+      const a = (180 - deg) * Math.PI / 180;
+      $('servo-needle').setAttribute('x2', (60 + 40 * Math.cos(a)).toFixed(1));
+      $('servo-needle').setAttribute('y2', (62 - 40 * Math.sin(a)).toFixed(1));
+      $('servo-txt').textContent = deg + '°';
+      $('buzzer-txt').textContent = s.buzzer ? 'Sonando' : 'Apagado';
+
+      // dispositivos
+      $('dev-rssi').textContent = s.rssi != null ? s.rssi + ' dBm' : '—';
+      $('dev-up').textContent = duracion(s.uptime_s);
+      $('dev-fw').textContent = s.fw || '—';
+    }
+
+    // historial
+    const h = d.historial || [];
+    spark($('sp-dist'), h.map(p => p.distancia_cm), CONFIG.DIST.max);
+    spark($('sp-rain'), h.map(p => p.lluvia_pct), 100);
+    const ult = h.length ? h[h.length - 1] : {};
+    $('h-dist').textContent = ult.distancia_cm != null ? ult.distancia_cm + ' cm' : '—';
+    $('h-rain').textContent = ult.lluvia_pct != null ? ult.lluvia_pct + ' %' : '—';
+
+    detectarCambios(d, luzEf);
+    actualizarEdades();
+  }
+
+  /* edades y estado en línea (corre cada segundo) */
+  const online = {};
+  function chip(idChip, idTxt, estado, txt) {
+    setTone($(idChip), estado === 'ok' ? 'ok' : estado === 'off' ? 'danger' : 'na');
+    $(idTxt).textContent = txt;
+  }
+  function actualizarEdades() {
+    const ctrlOn = ultimoSens ? segDesde(ultimoSens.ts) <= CONFIG.OFFLINE_CTRL_S : null;
+    const camOn = ultimoCam ? segDesde(ultimoCam.ts) <= CONFIG.OFFLINE_CAM_S : null;
+    chip('chip-ctrl', 'chip-ctrl-txt', ctrlOn == null ? 'na' : ctrlOn ? 'ok' : 'off', ctrlOn == null ? '—' : ctrlOn ? 'en línea' : 'sin conexión');
+    chip('chip-cam', 'chip-cam-txt', camOn == null ? 'na' : camOn ? 'ok' : 'off', camOn == null ? '—' : camOn ? 'en línea' : 'sin conexión');
+    if (ctrlOn != null && online.ctrl != null && online.ctrl !== ctrlOn) evento('Controlador ' + (ctrlOn ? 'volvió a conectarse' : 'sin conexión'), ctrlOn ? 'ok' : 'danger');
+    if (camOn != null && online.cam != null && online.cam !== camOn) evento('Cámara ' + (camOn ? 'volvió a conectarse' : 'sin conexión'), camOn ? 'ok' : 'danger');
+    online.ctrl = ctrlOn; online.cam = camOn;
+
+    $('cam-age').textContent = ultimoCam ? edad(ultimoCam.ts) : '—';
+    $('dev-age').textContent = ultimoSens ? edad(ultimoSens.ts) : '—';
+    const viva = ultimoCam && segDesde(ultimoCam.ts) <= 10;
+    $('live-badge').dataset.state = viva ? 'live' : 'old';
+    $('live-badge').textContent = viva ? 'CASI EN VIVO' : 'IMAGEN ANTIGUA';
+  }
+
+  /* ================= MODO AWS ================= */
+  async function leerAws() {
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const url = CONFIG.API_URL + (CONFIG.API_URL.includes('?') ? '&' : '?') + 'foto_ts=' + ultimaFotoTs;
+      const r = await fetch(url, { cache: 'no-store', signal: ctl.signal });
+      if (!r.ok) throw new Error('El servidor respondió HTTP ' + r.status);
+      return await r.json();
+    } finally { clearTimeout(to); }
+  }
+
+  /* ================= MODO DEMO ================= */
+  const t0 = Date.now();
+  const demo = { auto: true, luz: 'ROJO', pres: true, dist: 45, dnull: false, lluvia: 5, servo: 90, dir: 1, n: 0, hist: [] };
+  for (let i = 40; i > 0; i--) {
+    demo.dist = clamp(demo.dist + (Math.random() - .5) * 10, 2, 60);
+    demo.lluvia = clamp(demo.lluvia + (Math.random() - .45) * 4, 0, 100);
+    demo.hist.push({ ts: Date.now() - i * 3000, distancia_cm: Math.round(demo.dist), lluvia_pct: Math.round(demo.lluvia) });
+  }
+  function fotoDemo(luz, dist, lluvia) {
+    const col = { ROJO: '#e5484d', AMARILLO: '#f5c542', VERDE: '#30a46c' };
+    const luces = [['ROJO', 33], ['AMARILLO', 51], ['VERDE', 69]].map(([n, y]) =>
+      "<circle cx='275' cy='" + y + "' r='7' fill='" + (luz === n ? col[n] : '#3a3f45') + "'/>").join('');
+    let cruce = '';
+    for (let i = 0; i < 8; i++) cruce += "<rect x='" + (22 + i * 36) + "' y='150' width='22' height='70' fill='#e5e7eb'/>";
+    let auto = '';
+    if (dist != null && dist < 300) {
+      const k = 1 - dist / 300, w = 46 + k * 70, y = 128 + k * 60;
+      auto = "<rect x='" + (160 - w / 2) + "' y='" + y + "' width='" + w + "' height='" + (w * .5) + "' rx='6' fill='#2563eb'/>" +
+             "<rect x='" + (160 - w / 2 + w * .12) + "' y='" + (y + 4) + "' width='" + (w * .76) + "' height='" + (w * .18) + "' rx='3' fill='#bfdbfe'/>";
+    }
+    let lluviaSvg = '';
+    const gotas = Math.round(lluvia / 100 * 45);
+    for (let i = 0; i < gotas; i++) {
+      const x = (i * 37) % 320, y = (i * 53) % 240;
+      lluviaSvg += "<line x1='" + x + "' y1='" + y + "' x2='" + (x - 4) + "' y2='" + (y + 12) + "' stroke='#dbeafe' stroke-width='1.5' opacity='.8'/>";
+    }
+    const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='320' height='240' viewBox='0 0 320 240'>" +
+      "<rect width='320' height='240' fill='" + (lluvia > 40 ? '#7f8c99' : '#9fb4c7') + "'/>" +
+      "<rect y='110' width='320' height='130' fill='#4b5563'/>" + cruce + auto +
+      "<rect x='272' y='60' width='6' height='60' fill='#222'/><rect x='262' y='20' width='26' height='52' rx='4' fill='#111'/>" + luces +
+      lluviaSvg +
+      "<text x='8' y='232' font-family='sans-serif' font-size='11' fill='#fff' opacity='.8'>DEMO 320x240</text></svg>";
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function demoAvanzar() {
+    if (!demo.auto) return;
+    demo.n++;
+    demo.dist = clamp(demo.dist + (Math.random() - .5) * 16, 2, 60);
+    demo.dnull = Math.random() < 0.04;
+    demo.pres = demo.dist < 40 ? true : Math.random() < 0.2;
+    demo.luz = ['ROJO', 'ROJO', 'ROJO', 'VERDE', 'VERDE', 'AMARILLO'][demo.n % 6];
+    demo.lluvia = clamp(demo.lluvia + (Math.random() - .45) * 9, 0, 100);
+  }
+  function sincronizarControles() {
+    $('d-luz').value = demo.luz;
+    $('d-pres').checked = demo.pres;
+    $('d-null').checked = demo.dnull;
+    $('d-dist').value = Math.round(demo.dist);
+    $('o-dist').textContent = Math.round(demo.dist) + ' cm';
+    $('d-rain').value = Math.round(demo.lluvia);
+    $('o-rain').textContent = Math.round(demo.lluvia) + ' %';
+  }
+  function demoDatos() {
+    demoAvanzar();
+    if (demo.auto) sincronizarControles();
+    demo.servo += demo.dir * 15;
+    if (demo.servo >= 150 || demo.servo <= 30) demo.dir *= -1;
+    const ahora = Date.now();
+    const dist = demo.dnull ? null : Math.round(demo.dist);
+    const lluvia = Math.round(demo.lluvia);
+    const conf = demo.luz === 'DESCONOCIDO' ? 0.3 : (demo.auto ? +(0.75 + Math.random() * 0.23).toFixed(2) : 0.92);
+    demo.hist.push({ ts: ahora, distancia_cm: dist, lluvia_pct: lluvia });
+    demo.hist = demo.hist.slice(-60);
+    return {
+      camara: { device_id: 'cam-01', ts: ahora, foto_src: fotoDemo(demo.luz, dist, lluvia), bytes: Math.round(9000 + Math.random() * 6000), ancho: 320, alto: 240, luz: demo.luz, confianza: conf },
+      sensores: { device_id: 'ctrl-01', ts: ahora, presencia: demo.pres, distancia_cm: dist, lluvia_raw: Math.round(4095 - lluvia * 25.95), lluvia_pct: lluvia,
+                  servo_deg: demo.servo, buzzer: dist != null && dist < CONFIG.DIST.muyCerca, rssi: -55 - Math.round(Math.random() * 15), uptime_s: Math.round((ahora - t0) / 1000) + 3600, fw: 'demo' },
+      historial: demo.hist
+    };
+  }
+
+  function conectarControlesDemo() {
+    const manual = () => { $('d-auto').checked = false; demo.auto = false; };
+    $('d-auto').addEventListener('change', e => { demo.auto = e.target.checked; ciclo(); });
+    $('d-luz').addEventListener('change', e => { manual(); demo.luz = e.target.value; ciclo(); });
+    $('d-pres').addEventListener('change', e => { manual(); demo.pres = e.target.checked; ciclo(); });
+    $('d-null').addEventListener('change', e => { manual(); demo.dnull = e.target.checked; ciclo(); });
+    $('d-dist').addEventListener('input', e => { manual(); demo.dist = +e.target.value; $('o-dist').textContent = e.target.value + ' cm'; ciclo(); });
+    $('d-rain').addEventListener('input', e => { manual(); demo.lluvia = +e.target.value; $('o-rain').textContent = e.target.value + ' %'; ciclo(); });
+  }
+
+  /* ================= CICLO PRINCIPAL ================= */
+  async function ciclo() {
+    try {
+      const d = CONFIG.MODO === 'demo' ? demoDatos() : await leerAws();
+      if (CONFIG.MODO !== 'demo' && d.camara && !d.camara.foto_b64 && ultimoCam && ultimoCam.foto_b64) d.camara.foto_b64 = ultimoCam.foto_b64;
+      $('error').hidden = true;
+      render(d);
+    } catch (e) {
+      $('error').hidden = false;
+      $('error').textContent = 'No se pudieron leer los datos: ' + e.message;
+    }
+  }
+
+  function iniciar() {
+    const demoOn = CONFIG.MODO === 'demo';
+    $('demo').hidden = !demoOn;
+    $('chip-modo-txt').textContent = demoOn ? 'Modo demo' : 'Modo AWS';
+    $('chip-modo').dataset.tone = demoOn ? 'warn' : 'info';
+    if (demoOn) conectarControlesDemo();
+    ciclo();
+    setInterval(ciclo, CONFIG.INTERVALO_MS);
+    setInterval(actualizarEdades, 1000);
+  }
+  iniciar();
+})();
+</script>
+</body>
+</html>

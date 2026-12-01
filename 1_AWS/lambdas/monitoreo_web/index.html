@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Monitoreo del semáforo</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --plano: #eef1f6; --tarjeta: #ffffff; --borde: #dfe3ea;
+  --tinta: #0f172a; --tinta2: #475569; --tenue: #64748b;
+  --rejilla: #e5e9f0; --pista: #e8ecf3;
+  --azul: #2a78d6; --violeta: #6250d6; --aqua: #1baf7a;
+  --bueno: #0ca30c; --aviso: #fab219; --critico: #d03b3b;
+  --cabecera: #0b1f3a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --plano: #0b0f17; --tarjeta: #151b26; --borde: #273041;
+    --tinta: #f1f5f9; --tinta2: #cbd5e1; --tenue: #94a3b8;
+    --rejilla: #273041; --pista: #222b3a;
+    --azul: #3987e5; --violeta: #9085e9; --aqua: #199e70;
+    --cabecera: #111827;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--plano); color: var(--tinta); }
+header { background: var(--cabecera); color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--azul); }
+header h1 { font-size: 1.15rem; margin: 0; }
+header p { margin: 2px 0 0; font-size: .8rem; color: #b6c4da; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.1); font-size: .82rem; }
+.punto { width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; flex: none; }
+[data-estado="bueno"] .punto { background: var(--bueno); }
+[data-estado="critico"] .punto { background: var(--critico); }
+[data-estado="aviso"] .punto { background: var(--aviso); }
+main { max-width: 1200px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+.tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 16px; box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 6px 18px rgba(15,23,42,.05); grid-column: span 4; min-width: 0; }
+.ancha { grid-column: span 6; }
+.camara { grid-column: span 8; }
+@media (max-width: 900px) { .tarjeta, .ancha, .camara { grid-column: span 12; } }
+h2 { margin: 0 0 12px; font-size: .95rem; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+h2 small { font-weight: 400; color: var(--tenue); font-size: .78rem; text-align: right; }
+#error { grid-column: 1 / -1; background: var(--critico); color: #fff; padding: 10px 14px; border-radius: 10px; }
+#error:empty { display: none; }
+
+.marco { aspect-ratio: 4 / 3; max-height: 380px; width: 100%; background: #05080d; border-radius: 10px; display: grid; place-items: center; overflow: hidden; }
+.marco img { width: 100%; height: 100%; object-fit: contain; }
+.marco span { color: #94a3b8; font-size: .9rem; }
+
+.semaforo { width: 108px; margin: 0 auto 14px; background: #111827; border-radius: 22px; padding: 14px; display: grid; gap: 12px; justify-items: center; }
+.foco { width: 66px; height: 66px; border-radius: 50%; background: #2b3445; }
+.semaforo[data-luz="ROJO"] .rojo { background: #ef4444; box-shadow: 0 0 26px #ef4444; }
+.semaforo[data-luz="AMARILLO"] .ambar { background: #fbbf24; box-shadow: 0 0 26px #fbbf24; }
+.semaforo[data-luz="VERDE"] .verde { background: #22c55e; box-shadow: 0 0 26px #22c55e; }
+.semaforo.vieja { opacity: .35; }
+.centro { text-align: center; }
+.grande { font-size: 1.9rem; font-weight: 700; line-height: 1.2; }
+.sub { color: var(--tenue); font-size: .82rem; }
+
+.medidor { display: block; width: 100%; max-width: 260px; margin: 0 auto; }
+.medidor path { fill: none; stroke-width: 18; stroke-linecap: round; }
+.medidor .pista { stroke: var(--pista); }
+.medidor .valor { stroke: var(--azul); stroke-dasharray: 0 100; transition: stroke-dasharray .5s, stroke .3s; }
+.medidor text { text-anchor: middle; fill: var(--tinta); }
+.medidor .num { font-size: 34px; font-weight: 700; }
+.medidor .uni, .medidor .lim { font-size: 11px; fill: var(--tenue); }
+.etiqueta { display: flex; justify-content: center; margin-top: 8px; }
+.etiqueta span { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--borde); border-radius: 999px; padding: 4px 12px; font-size: .85rem; font-weight: 600; }
+
+.pir { width: 128px; height: 128px; border-radius: 50%; margin: 4px auto 10px; display: grid; place-items: center; background: var(--pista); font-size: 1.15rem; font-weight: 700; text-align: center; }
+.pir.activo { background: var(--aviso); color: #0b0b0b; animation: pulso 1.2s infinite; }
+@keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(250,178,25,.7); } 100% { box-shadow: 0 0 0 20px rgba(250,178,25,0); } }
+@media (prefers-reduced-motion: reduce) { .pir.activo { animation: none; } .medidor .valor, .barra i, .tanque .agua { transition: none; } }
+
+dl { margin: 12px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: .85rem; }
+dt { color: var(--tenue); }
+dd { margin: 0; font-weight: 600; text-align: right; }
+
+.grafico { position: relative; }
+.grafico svg { display: block; width: 100%; height: 190px; touch-action: pan-y; }
+.grafico line { stroke: var(--rejilla); stroke-width: 1; }
+.grafico text { fill: var(--tenue); font-size: 11px; }
+.grafico .linea { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.grafico .area { opacity: .12; stroke: none; }
+.grafico .guia { stroke: var(--tenue); }
+.globo { position: absolute; top: 4px; pointer-events: none; background: var(--tinta); color: var(--tarjeta); border-radius: 8px; padding: 5px 9px; font-size: .78rem; white-space: nowrap; transform: translateX(-50%); }
+details { grid-column: 1 / -1; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 12px 16px; }
+summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+.rollo { overflow: auto; max-height: 280px; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+.marco { position: relative; }
+.marco button.ampliar { position: absolute; inset: 0; border: 0; background: transparent; cursor: zoom-in; }
+.marco button.ampliar[hidden] { display: none; }
+.marco button.ampliar:focus-visible { outline: 3px solid var(--azul); outline-offset: -3px; }
+.insignia { position: absolute; left: 10px; bottom: 10px; right: 10px; pointer-events: none; background: rgba(5,8,13,.78); color: #fff; border-radius: 8px; padding: 7px 11px; font-size: .82rem; }
+dialog { border: 0; border-radius: 12px; padding: 10px; background: #05080d; width: min(960px, 94vw); }
+dialog::backdrop { background: rgba(5,8,13,.8); }
+dialog img { width: 100%; display: block; }
+dialog button { margin-top: 8px; padding: 6px 14px; cursor: pointer; }
+
+.barra { position: relative; height: 12px; background: var(--pista); border-radius: 999px; margin: 14px 0 6px; }
+.barra i { display: block; height: 100%; width: 0; background: var(--azul); border-radius: 999px; transition: width .5s; }
+.barra b { position: absolute; left: 70%; top: -3px; bottom: -3px; width: 2px; background: var(--tinta); }
+
+.tanque { display: block; width: 130px; height: 150px; margin: 0 auto; }
+.tanque .vaso { fill: var(--pista); }
+.tanque .agua { fill: var(--azul); transition: transform .6s; }
+.tanque .borde { fill: none; stroke: var(--tenue); stroke-width: 2; }
+.tanque .marca { stroke: var(--tenue); stroke-width: 1; }
+
+.tramos { display: flex; gap: 2px; height: 28px; margin-top: 8px; }
+.tramos i { display: block; border-radius: 4px; min-width: 0; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 14px 0 0; padding: 0; list-style: none; font-size: .83rem; }
+.leyenda li { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda li i { width: 10px; height: 10px; border-radius: 3px; }
+.grafico.linea-tiempo svg { height: 64px; }
+
+footer { text-align: center; color: var(--tenue); font-size: .78rem; padding: 0 16px 20px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Asistente de semáforo peatonal</h1>
+    <p>Panel de monitoreo IoT · Dispositivo semaforo01</p>
+  </div>
+  <div class="chips">
+    <span class="chip" id="chip-camara"><i class="punto"></i><span>Cámara: —</span></span>
+    <span class="chip" id="chip-control"><i class="punto"></i><span>Controlador: —</span></span>
+    <span class="chip" id="chip-hora"><span>Actualizado: —</span></span>
+  </div>
+</header>
+
+<main>
+  <div id="error" role="alert"></div>
+
+  <section class="tarjeta camara">
+    <h2>Última foto de la cámara <small id="foto-edad">—</small></h2>
+    <div class="marco">
+      <img id="foto" alt="Última foto de la cámara" hidden>
+      <span id="sin-foto">Todavía no hay fotos</span>
+      <button class="ampliar" id="ampliar" type="button" aria-label="Ampliar la última foto" hidden></button>
+      <div class="insignia" id="insignia" hidden></div>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Estado del semáforo <small>Gemini</small></h2>
+    <div class="semaforo" id="semaforo" aria-hidden="true">
+      <div class="foco rojo"></div><div class="foco ambar"></div><div class="foco verde"></div>
+    </div>
+    <div class="centro">
+      <div class="grande" id="luz">—</div>
+      <div class="barra" aria-hidden="true"><i id="confianza-barra"></i><b></b></div>
+      <div class="sub" id="confianza">Sin datos</div>
+      <div class="sub">La marca indica el mínimo aceptado (70 %)</div>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Objeto cercano <small>HC-SR04 · hasta 60 cm</small></h2>
+    <svg class="medidor" viewBox="0 0 200 128" role="img" aria-labelledby="distancia-nivel">
+      <path class="pista" d="M20 105 A80 80 0 0 1 180 105"/>
+      <path class="valor" id="distancia-arco" pathLength="100" d="M20 105 A80 80 0 0 1 180 105"/>
+      <text class="num" id="distancia-num" x="100" y="90">—</text>
+      <text class="uni" x="100" y="108">cm</text>
+      <text class="lim" x="20" y="126">0</text><text class="lim" x="180" y="126">60</text>
+    </svg>
+    <div class="etiqueta"><span id="distancia-estado"><i class="punto"></i><b id="distancia-nivel">Sin datos</b></span></div>
+    <div class="sub centro" id="vibracion">Vibración (servo): —</div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Nivel de humedad <small>FC-37</small></h2>
+    <svg class="tanque" viewBox="0 0 130 150" role="img" aria-labelledby="lluvia-num lluvia-nivel">
+      <defs><clipPath id="recorte"><rect x="15" y="5" width="100" height="116" rx="14"/></clipPath></defs>
+      <rect class="vaso" x="15" y="5" width="100" height="116" rx="14"/>
+      <g clip-path="url(#recorte)"><rect class="agua" id="agua" x="15" y="5" width="100" height="116" style="transform: translateY(116px)"/></g>
+      <rect class="borde" x="15" y="5" width="100" height="116" rx="14"/>
+      <line class="marca" x1="103" x2="115" y1="34" y2="34"/><line class="marca" x1="103" x2="115" y1="63" y2="63"/><line class="marca" x1="103" x2="115" y1="92" y2="92"/>
+      <text id="lluvia-num" x="65" y="145" text-anchor="middle" style="fill: var(--tinta); font-size: 20px; font-weight: 700">—</text>
+    </svg>
+    <div class="etiqueta"><span id="lluvia-estado"><i class="punto"></i><b id="lluvia-nivel">Sin datos</b></span></div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Movimiento <small>PIR</small></h2>
+    <div class="pir" id="pir">—</div>
+    <dl>
+      <dt>Detecciones</dt><dd id="detecciones">—</dd>
+      <dt>Lectura analógica de lluvia</dt><dd id="analogico">—</dd>
+      <dt>Tiempo encendido</dt><dd id="encendido">—</dd>
+    </dl>
+  </section>
+
+  <section class="tarjeta ancha">
+    <h2>Historial de objetos cercanos <small>cm · rango de 60</small></h2>
+    <div class="grafico" id="g-distancia"></div>
+  </section>
+  <section class="tarjeta ancha">
+    <h2>Humedad por lectura <small>% · últimas lecturas</small></h2>
+    <div class="grafico" id="g-lluvia"></div>
+  </section>
+
+  <section class="tarjeta ancha">
+    <h2>Línea de tiempo de movimiento <small id="resumen-mov">PIR</small></h2>
+    <div class="grafico linea-tiempo" id="g-movimiento"></div>
+    <ul class="leyenda"><li><i style="background: var(--aviso)"></i>Con movimiento</li><li><i style="background: var(--pista)"></i>Sin movimiento</li></ul>
+  </section>
+  <section class="tarjeta ancha">
+    <h2>Objetos dentro del rango <small>% de las últimas lecturas</small></h2>
+    <div class="tramos" id="zonas-barra" role="img" aria-label="Reparto de lecturas según el rango de 60 cm"></div>
+    <ul class="leyenda" id="zonas-leyenda"></ul>
+  </section>
+
+  <details>
+    <summary>Ver las lecturas en tabla</summary>
+    <div class="rollo">
+      <table>
+        <thead><tr><th>Hora</th><th>Objeto a (cm)</th><th>Lluvia (%)</th><th>Movimiento</th></tr></thead>
+        <tbody id="filas"></tbody>
+      </table>
+    </div>
+  </details>
+</main>
+<dialog id="visor">
+  <img id="foto-grande" alt="Última foto ampliada">
+  <form method="dialog"><button>Cerrar</button></form>
+</dialog>
+<footer>Demo académica sin autenticación. No reemplaza el bastón ni un guía.</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const poner = (id, texto) => $(id).textContent = texto;
+const esNumero = (v) => typeof v === "number" && Number.isFinite(v);
+const hora = (ms) => new Date(ms).toLocaleTimeString("es-PE", { hour12: false });
+const hayMovimiento = (s) => Boolean(s.movimiento_detectado ?? s.movimiento);
+const RANGO_CM = 60;   // objetivo 2: objetos a 60 cm o menos activan la vibración
+// Fuera del rango (o sin eco) no hay objeto que mostrar
+const distanciaDe = (s) => esNumero(s.distancia_cm) && s.distancia_cm >= 0 && s.distancia_cm <= RANGO_CM ? s.distancia_cm : null;
+const lluviaDe = (s) => esNumero(s.lluvia_pct) ? s.lluvia_pct : null;
+
+function edad(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 60) return `hace ${s} s`;
+  if (s < 3600) return `hace ${Math.floor(s / 60)} min`;
+  return `hace ${Math.floor(s / 3600)} h`;
+}
+
+function chip(id, texto, estado) {
+  const e = $(id);
+  e.dataset.estado = estado;
+  e.lastElementChild.textContent = texto;
+}
+
+function medidor(nombre, valor, maximo, nivel, estado, color) {
+  const arco = $(`${nombre}-arco`);
+  const pct = valor === null ? 0 : Math.min(100, Math.max(0, valor / maximo * 100));
+  arco.style.strokeDasharray = `${pct} 100`;
+  arco.style.opacity = pct ? 1 : 0;   // evita el punto del extremo redondeado en cero
+  arco.style.stroke = color;
+  poner(`${nombre}-num`, valor === null ? "—" : Math.round(valor));
+  poner(`${nombre}-nivel`, nivel);
+  $(`${nombre}-estado`).dataset.estado = estado;
+}
+
+function pintarSensores(s, conectado) {
+  const d = conectado ? distanciaDe(s) : null;
+  if (!conectado) medidor("distancia", null, RANGO_CM, "Sin datos", "", "var(--azul)");
+  else if (d === null) medidor("distancia", null, RANGO_CM, "Sin objeto en 60 cm", "bueno", "var(--bueno)");
+  else medidor("distancia", d, RANGO_CM, "Objeto detectado", "critico", "var(--critico)");
+  poner("vibracion", `Vibración (servo): ${!conectado ? "—" : d === null ? "inactiva" : "activa"}`);
+
+  const p = conectado ? lluviaDe(s) : null;
+  const nivel = p === null ? "Sin datos" : p < 10 ? "Seco" : p < 40 ? "Llovizna" : p < 70 ? "Lluvia moderada" : "Lluvia fuerte";
+  const estado = p === null ? "" : p < 10 ? "bueno" : p < 70 ? "aviso" : "critico";
+  $("agua").style.transform = `translateY(${116 - 116 * Math.min(100, Math.max(0, p ?? 0)) / 100}px)`;
+  poner("lluvia-num", p === null ? "—" : `${Math.round(p)} %`);
+  poner("lluvia-nivel", nivel);
+  $("lluvia-estado").dataset.estado = estado;
+
+  const movimiento = conectado && hayMovimiento(s);
+  $("pir").classList.toggle("activo", movimiento);
+  poner("pir", !conectado ? "Sin datos" : s.pir_calibrado === false ? "Calibrando" : movimiento ? "Detectado" : "Sin movimiento");
+  poner("detecciones", conectado && esNumero(s.detecciones) ? s.detecciones : "—");
+  poner("analogico", conectado && esNumero(s.valor_analogico) ? s.valor_analogico : "—");
+  poner("encendido", conectado && esNumero(s.uptime_ms) ? edad(s.uptime_ms).replace("hace ", "") : "—");
+}
+
+let ultimaFoto = null;   // se conserva aunque la cámara o la red fallen
+
+function pintarCamara(nueva, ahora) {
+  if (nueva) ultimaFoto = nueva;
+  const foto = ultimaFoto;
+  const antiguedad = foto ? ahora - foto.recibido : Infinity;
+  const conectada = antiguedad <= 150000;
+  const reciente = antiguedad <= 30000;
+  const color = !foto ? "" : foto.luz === "AMARILLO" ? "ÁMBAR" : foto.luz;
+  chip("chip-camara", `Cámara: ${conectada ? "conectada" : "sin conexión"}`, conectada ? "bueno" : "critico");
+  poner("foto-edad", foto ? `Tomada ${edad(antiguedad)}` : "—");
+
+  if (foto) {
+    const origen = "data:image/jpeg;base64," + foto.imagen;
+    if ($("foto").getAttribute("src") !== origen) $("foto").src = $("foto-grande").src = origen;
+    const fecha = new Date(foto.recibido).toLocaleString("es-PE", { hour12: false });
+    poner("insignia", `${fecha} · se detectó ${color}${conectada ? "" : " · cámara sin conexión, se muestra la última foto"}`);
+  }
+  for (const id of ["foto", "ampliar", "insignia"]) $(id).hidden = !foto;
+  $("sin-foto").hidden = Boolean(foto);
+
+  // El semáforo solo se enciende con datos de una cámara conectada
+  $("semaforo").dataset.luz = conectada ? foto.luz : "";
+  $("semaforo").classList.toggle("vieja", Boolean(foto) && !reciente);
+  poner("luz", conectada ? color : "—");
+  $("confianza-barra").style.width = conectada ? `${Math.round(foto.confianza * 100)}%` : "0";
+  poner("confianza", !conectada ? "Sin datos recientes"
+    : `Confianza ${Math.round(foto.confianza * 100)} % · ${reciente ? edad(antiguedad) : "dato antiguo, " + edad(antiguedad)}`);
+}
+
+$("ampliar").addEventListener("click", () => $("visor").showModal());
+
+function nodo(tipo, atributos, texto) {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tipo);
+  for (const [k, v] of Object.entries(atributos)) n.setAttribute(k, v);
+  if (texto !== undefined) n.textContent = texto;
+  return n;
+}
+
+// Gráfico de una sola serie; los valores nulos cortan la línea.
+function graficar(id, lecturas, leer, maximoFijo, color, unidad, columnas = false) {
+  const caja = $(id);
+  const ancho = Math.max(280, caja.clientWidth), alto = 190;
+  const m = { izq: 36, der: 10, sup: 10, inf: 22 };
+  const valores = lecturas.map(leer);
+  const maximo = maximoFijo ?? Math.max(200, ...valores.filter((v) => v !== null));
+  const t0 = lecturas.length ? lecturas[0].ts : 0;
+  const t1 = lecturas.length ? lecturas[lecturas.length - 1].ts : 1;
+  const paso = (ancho - m.izq - m.der) / Math.max(1, lecturas.length);
+  // Líneas: eje por tiempo. Columnas: una por lectura, equiespaciadas (los envíos son irregulares).
+  const x = (i) => columnas ? m.izq + (i + .5) * paso
+    : m.izq + (lecturas[i].ts - t0) / Math.max(1, t1 - t0) * (ancho - m.izq - m.der);
+  const y = (v) => m.sup + (1 - v / maximo) * (alto - m.sup - m.inf);
+  const svg = nodo("svg", { viewBox: `0 0 ${ancho} ${alto}`, role: "img", "aria-label": `Historial en ${unidad}` });
+
+  for (let i = 0; i <= 4; i++) {
+    const v = maximo * i / 4;
+    svg.append(nodo("line", { x1: m.izq, x2: ancho - m.der, y1: y(v), y2: y(v) }),
+               nodo("text", { x: m.izq - 6, y: y(v) + 4, "text-anchor": "end" }, Math.round(v)));
+  }
+
+  const tramos = [[]];
+  lecturas.forEach((l, i) => {
+    if (valores[i] === null) tramos.push([]);
+    else tramos[tramos.length - 1].push([x(i), y(valores[i])]);
+  });
+  if (columnas) {
+    const grosor = Math.max(2, Math.min(24, paso - 2));
+    lecturas.forEach((l, i) => {
+      if (valores[i] === null || valores[i] <= 0) return;
+      const izq = x(i) - grosor / 2, arriba = y(valores[i]), base = y(0);
+      const r = Math.min(4, grosor / 2, base - arriba);
+      svg.append(nodo("path", { style: `fill:${color}`,
+        d: `M${izq} ${base} V${arriba + r} Q${izq} ${arriba} ${izq + r} ${arriba} H${izq + grosor - r} Q${izq + grosor} ${arriba} ${izq + grosor} ${arriba + r} V${base} Z` }));
+    });
+  } else for (const t of tramos.filter((t) => t.length)) {
+    const linea = t.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join(" ");
+    if (t.length > 1) {
+      svg.append(nodo("path", { class: "area", d: `${linea} L${t.at(-1)[0]} ${y(0)} L${t[0][0]} ${y(0)} Z`, style: `fill:${color}` }),
+                 nodo("path", { class: "linea", d: linea, style: `stroke:${color}` }));
+    } else {
+      svg.append(nodo("circle", { cx: t[0][0], cy: t[0][1], r: 4, style: `fill:${color}` }));
+    }
+  }
+
+  if (lecturas.length) {
+    svg.append(nodo("text", { x: m.izq, y: alto - 5 }, hora(t0)),
+               nodo("text", { x: ancho - m.der, y: alto - 5, "text-anchor": "end" }, hora(t1)));
+  } else {
+    svg.append(nodo("text", { x: ancho / 2, y: alto / 2, "text-anchor": "middle" }, "Sin lecturas todavía"));
+  }
+
+  const guia = nodo("line", { class: "guia", y1: m.sup, y2: alto - m.inf, visibility: "hidden" });
+  const globo = document.createElement("div");
+  globo.className = "globo";
+  globo.hidden = true;
+  svg.append(guia);
+  svg.addEventListener("pointermove", (e) => {
+    if (!lecturas.length) return;
+    const r = svg.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width * ancho;
+    let i = 0;
+    lecturas.forEach((l, j) => { if (Math.abs(x(j) - px) < Math.abs(x(i) - px)) i = j; });
+    const gx = x(i);
+    guia.setAttribute("x1", gx);
+    guia.setAttribute("x2", gx);
+    guia.setAttribute("visibility", "visible");
+    globo.textContent = `${hora(lecturas[i].ts)} · ${valores[i] === null ? "fuera de rango" : valores[i] + " " + unidad}`;
+    globo.style.left = `${Math.min(85, Math.max(15, gx / ancho * 100))}%`;
+    globo.hidden = false;
+  });
+  svg.addEventListener("pointerleave", () => { globo.hidden = true; guia.setAttribute("visibility", "hidden"); });
+  caja.replaceChildren(svg, globo);
+}
+
+function lineaTiempo(lecturas) {
+  const caja = $("g-movimiento");
+  const ancho = Math.max(280, caja.clientWidth);
+  const svg = nodo("svg", { viewBox: `0 0 ${ancho} 64`, role: "img", "aria-label": "Movimiento en las últimas lecturas" });
+  const paso = ancho / Math.max(1, lecturas.length);
+  lecturas.forEach((l, i) => {
+    const activo = hayMovimiento(l);
+    const marca = nodo("rect", { x: i * paso, y: 4, width: Math.max(1, paso - 2), height: 38, rx: 3,
+      style: `fill:${activo ? "var(--aviso)" : "var(--pista)"}` });
+    marca.append(nodo("title", {}, `${hora(l.ts)} · ${activo ? "con movimiento" : "sin movimiento"}`));
+    svg.append(marca);
+  });
+  if (lecturas.length) {
+    svg.append(nodo("text", { x: 0, y: 58 }, hora(lecturas[0].ts)),
+               nodo("text", { x: ancho, y: 58, "text-anchor": "end" }, hora(lecturas.at(-1).ts)));
+  } else {
+    svg.append(nodo("text", { x: ancho / 2, y: 28, "text-anchor": "middle" }, "Sin lecturas todavía"));
+  }
+  caja.replaceChildren(svg);
+  const activas = lecturas.filter(hayMovimiento).length;
+  poner("resumen-mov", lecturas.length ? `${activas} de ${lecturas.length} lecturas` : "PIR");
+}
+
+function zonas(lecturas) {
+  const grupos = [
+    ["Hasta 30 cm", "var(--critico)", (d) => d !== null && d <= 30],
+    ["31 a 60 cm", "var(--aviso)", (d) => d !== null && d > 30],
+    ["Sin objeto en rango", "var(--bueno)", (d) => d === null],
+  ].map(([nombre, color, es]) => ({ nombre, color, n: lecturas.filter((l) => es(distanciaDe(l))).length }));
+  const pct = (g) => lecturas.length ? Math.round(g.n / lecturas.length * 100) : 0;
+
+  $("zonas-barra").replaceChildren(...grupos.filter((g) => g.n).map((g) => {
+    const tramo = document.createElement("i");
+    tramo.style.flex = `${g.n} 1 0`;
+    tramo.style.background = g.color;
+    tramo.title = `${g.nombre}: ${pct(g)} %`;
+    return tramo;
+  }));
+  $("zonas-leyenda").replaceChildren(...grupos.map((g) => {
+    const item = document.createElement("li");
+    const marca = document.createElement("i");
+    marca.style.background = g.color;
+    item.append(marca, `${g.nombre}: ${pct(g)} %`);
+    return item;
+  }));
+}
+
+function tabla(lecturas) {
+  $("filas").replaceChildren(...[...lecturas].reverse().map((l) => {
+    const fila = document.createElement("tr");
+    for (const v of [hora(l.ts), distanciaDe(l) ?? "fuera de rango", lluviaDe(l) ?? "—", hayMovimiento(l) ? "Sí" : "No"]) {
+      fila.insertCell().textContent = v;
+    }
+    return fila;
+  }));
+}
+
+async function actualizar() {
+  try {
+    const respuesta = await fetch("datos", { cache: "no-store" });
+    if (!respuesta.ok) throw new Error(respuesta.status);
+    const { ahora, sensores, foto, historial = [] } = await respuesta.json();
+
+    const conectado = Boolean(sensores) && ahora - sensores.ts <= 30000;
+    chip("chip-control", `Controlador: ${conectado ? "conectado" : "sin conexión"}`, conectado ? "bueno" : "critico");
+    chip("chip-hora", `Actualizado: ${hora(ahora)}`, "");
+    pintarSensores(sensores, conectado);
+    pintarCamara(foto, ahora);
+    graficar("g-distancia", historial, distanciaDe, RANGO_CM, "var(--violeta)", "cm");
+    graficar("g-lluvia", historial, lluviaDe, 100, "var(--azul)", "%", true);
+    lineaTiempo(historial);
+    zonas(historial);
+    tabla(historial);
+    poner("error", "");
+  } catch (e) {
+    poner("error", "No se pudo actualizar. Reintentando… Los datos en pantalla pueden ser antiguos.");
+    $("semaforo").classList.add("vieja");
+  }
+  setTimeout(actualizar, 3000);
+}
+actualizar();
+</script>
+</body>
+</html>

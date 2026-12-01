@@ -1,0 +1,14 @@
+# Copia este archivo como "terraform.tfvars" y ajusta los valores.
+# terraform.tfvars está en .gitignore.
+
+# AWS Academy (voclabs) no deja crear roles: usa el rol del laboratorio.
+# En una cuenta propia, déjalo vacío ("") y Terraform crea roles mínimos.
+rol_existente = "LabRole"
+
+# Opcionales (tienen valor por defecto en variables.tf)
+# region           = "us-east-1"
+# dispositivo_id   = "semaforo01"
+# modelo_gemini    = "gemini-3.5-flash-lite"
+# umbral_confianza = 0.7
+# correo_alerta    = ""   # correo para la alarma de costo; vacío = no se crea
+# limite_costo_usd = 5
