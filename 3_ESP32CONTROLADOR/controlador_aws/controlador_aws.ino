@@ -228,7 +228,7 @@ void actualizarBuzzer() {
 }
 
 // ============================================================
-// SERVO (vibracion cuando hay objeto a <= 2 m; mas rapido si esta mas cerca)
+// SERVO (vibracion cuando hay objeto a <= 60 cm; mas rapido si esta mas cerca)
 // ============================================================
 unsigned long servoUltimo = 0;
 bool servoLado = false;
@@ -560,7 +560,7 @@ void mantenerConexion() {
 void generarJSON(char* payload, size_t cap) {
   char dist[16];
   if (datos.objetoDetectado) snprintf(dist, sizeof(dist), "%d", (int)(datos.distancia_cm + 0.5));
-  else                       snprintf(dist, sizeof(dist), "-1");    // sin objeto en 2 m
+  else                       snprintf(dist, sizeof(dist), "-1");    // sin objeto en 60 cm
 
   snprintf(payload, cap,
     "{\"deviceId\":\"%s\","
