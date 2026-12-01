@@ -2,6 +2,8 @@
 
 ## Objetivo
 
+> **Estado:** este documento fue la especificación del firmware. El código ya está escrito en [`2_ESP32CAM/camara_aws/`](../2_ESP32CAM/camara_aws/) y cumple estos requisitos. Se mantiene como referencia.
+
 Escribir el firmware (Arduino) de una **ESP32-CAM AI Thinker** (OV2640, con PSRAM) que tome fotos de un semáforo peatonal y las publique por **MQTT sobre TLS** en **AWS IoT Core**. La parte de AWS **ya está desplegada**: el firmware debe adaptarse a ella.
 
 Es parte de un asistente para personas ciegas (demo universitaria). La cámara **solo envía fotos**. El resultado lo recibe otra placa (el ESP32 controlador).
@@ -55,7 +57,7 @@ No usar los de `1_AWS/infra/certs/ctrl/`: son de la otra placa.
 
 - Mínimo 5 s entre fotos. El diseño prevé 5 s con actividad y 60 s en reposo.
 - El monitoreo web marca la cámara "Sin conexión" si pasan más de **150 s** sin foto.
-- **Pendiente:** no está definido cómo sabe la cámara que hay actividad. Por ahora usar un intervalo fijo en una constante `INTERVALO_MS` (propuesta para la demo: `10000`).
+- **Pendiente:** no está definido cómo sabe la cámara que hay actividad. El código usa un intervalo fijo `INTERVALO_MS = 10000` (10 s).
 - Cada foto genera una llamada a Gemini y consume cuota: no publicar en bucle sin pausa.
 
 ## Restricciones de permisos (importante)
@@ -91,13 +93,9 @@ Cualquier otra cosa hace que AWS IoT **rechace o corte la conexión**. Por lo ta
 | Partición | Huge APP (3MB No OTA/1MB SPIFFS) |
 | Monitor serie | 115200 baudios |
 
-## Código existente
+## Código base
 
-El proyecto `CameraWebServer_proyecto` ya inicializa la cámara y el WiFi, pero solo levanta un servidor web local: **no envía nada a AWS**.
-
-- Reutilizar `board_config.h` y `camera_pins.h` (modelo `CAMERA_MODEL_AI_THINKER`).
-- Cambiar `FRAMESIZE_HVGA` por `FRAMESIZE_QVGA`, tanto en `config.frame_size` como en `set_framesize`.
-- El servidor web (`app_httpd.cpp`, `camera_index.h`) no se necesita para enviar a AWS.
+El firmware partió del ejemplo `CameraWebServer_proyecto` (servidor web local, sin envío a AWS). De ahí se reutilizaron `board_config.h` y `camera_pins.h` (modelo `CAMERA_MODEL_AI_THINKER`) y se cambió la resolución a `FRAMESIZE_QVGA`. El servidor web (`app_httpd.cpp`, `camera_index.h`) no se usa.
 
 ## Recomendaciones de implementación
 
@@ -126,17 +124,9 @@ esp_camera_fb_return(fb); // devolver siempre el buffer
 
 ## Secretos
 
-Poner WiFi, certificado y llave en un archivo `secrets.h` aparte, que **no se sube** a Drive ni a Git. No pegar la llave privada en chats ni en herramientas de IA: generar el código con marcadores y completarlos a mano.
+WiFi, endpoint, certificado y llave van en `secrets.h`, que **no se sube** a Drive ni a Git. Copia la plantilla [`secrets.h.example`](../2_ESP32CAM/camara_aws/secrets.h.example) como `secrets.h` y complétala a mano. No pegues la llave privada en chats ni en herramientas de IA.
 
-```cpp
-#pragma once
-const char *WIFI_SSID     = "TU_RED";
-const char *WIFI_PASSWORD = "TU_CONTRASENA";
-
-const char AWS_ROOT_CA[]     PROGMEM = R"EOF(PEGAR AmazonRootCA1.pem)EOF";
-const char AWS_CERTIFICADO[] PROGMEM = R"EOF(PEGAR certificado.pem.crt)EOF";
-const char AWS_LLAVE[]       PROGMEM = R"EOF(PEGAR privada.pem.key)EOF";
-```
+Variables que usa la cámara: `WIFI_SSID`, `WIFI_PASSWORD`, `AWS_ENDPOINT`, `AWS_PORT`, `AWS_ROOT_CA`, `AWS_CERTIFICADO` y `AWS_LLAVE`.
 
 ## Cómo saber que funciona
 

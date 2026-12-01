@@ -63,7 +63,8 @@ Navegador --HTTPS--> API Gateway --> Lambda monitoreo-web --lee--> DynamoDB
 | DynamoDB | `semaforo-iot-lecturas` | Guarda lecturas y la última foto |
 | Secrets Manager | `semaforo-iot/gemini-api-key` | Guarda la API key de Gemini |
 | API Gateway | `semaforo-iot-monitoreo` | URL pública HTTPS |
-| CloudWatch | grupos de logs (7 días) | Registra ejecuciones y errores |
+| CloudWatch | grupos de logs (7 días) y alarma de costo | Registra ejecuciones y errores de reglas |
+| SNS | `semaforo-iot-costo` (opcional) | Envía la alarma de costo por correo |
 
 ## 5. Piezas en detalle
 
@@ -89,7 +90,7 @@ Reglas:
 3. Responde `DESCONOCIDO` si Gemini falla, contesta mal o la confianza es menor a 0.7.
 4. Publica `{"luz", "confianza", "ts"}` y guarda la foto.
 
-No reintenta y descarta eventos de más de 60 s, porque una foto vieja no sirve para cruzar. El controlador debe ignorar resultados antiguos usando `ts`.
+No reintenta y descarta eventos de más de 60 s, porque una foto vieja no sirve para cruzar. El controlador, además, ignora resultados con más de 8 s según `ts` (ver [GUIA_ARDUINO.md](GUIA_ARDUINO.md)).
 
 ### Lambda `monitoreo-web`
 
@@ -106,7 +107,7 @@ No reintenta y descarta eventos de más de 60 s, porque una foto vieja no sirve 
 
 ### Permisos
 
-En una cuenta propia, Terraform crea un rol mínimo para cada Lambda y otro para las reglas. En **AWS Academy** no se pueden crear roles, así que `terraform.tfvars` indica usar `LabRole`, que tiene permisos más amplios.
+En una cuenta propia, Terraform crea un rol mínimo para cada Lambda y otro para las reglas. En **AWS Academy** no se pueden crear roles, así que `terraform.tfvars` (copiado de `terraform.tfvars.example`) indica usar `LabRole`, que tiene permisos más amplios.
 
 ## 6. Parámetros que se pueden cambiar (`variables.tf`)
 
@@ -119,22 +120,26 @@ En una cuenta propia, Terraform crea un rol mínimo para cada Lambda y otro para
 | `umbral_confianza` | `0.7` | Confianza mínima (provisional) |
 | `correo_alerta` | vacío | Activa la alarma de costo |
 | `limite_costo_usd` | `5` | Umbral de esa alarma |
-| `rol_existente` | vacío (`LabRole` en tfvars) | Reutilizar un rol IAM |
+| `rol_existente` | vacío (`LabRole` en `terraform.tfvars.example`) | Reutilizar un rol IAM |
 
 ## 7. Uso básico
 
-Los pasos completos están en [README.md](README.md). Desde la carpeta `infra`:
+Los pasos completos están en el [README](../README.md). Desde la raíz del repositorio:
 
 ```powershell
-terraform init
+Copy-Item 1_AWS/infra/terraform.tfvars.example 1_AWS/infra/terraform.tfvars
 ```
 
 ```powershell
-terraform plan "-out=plan.tfplan"
+terraform -chdir=1_AWS/infra init
 ```
 
 ```powershell
-terraform apply "plan.tfplan"
+terraform -chdir=1_AWS/infra plan "-out=plan.tfplan"
+```
+
+```powershell
+terraform -chdir=1_AWS/infra apply plan.tfplan
 ```
 
 Después del primer despliegue hay que pegar la API key en Secrets Manager como **texto no cifrado**.
@@ -142,26 +147,26 @@ Después del primer despliegue hay que pegar la API key en Secrets Manager como 
 Para borrar todo:
 
 ```powershell
-terraform destroy
+terraform -chdir=1_AWS/infra destroy
 ```
 
 ## 8. Seguridad y cuidados
 
 - La URL de monitoreo es **pública**: cualquiera que la tenga ve fotos y lecturas. Solo limita las peticiones (5 por segundo, ráfaga de 10).
-- **No compartir ni subir** `infra/certs/`, `terraform.tfstate`, `plan.tfplan` ni `secrets.h`: contienen o pueden contener secretos.
+- **No compartir ni subir** `1_AWS/infra/certs/`, `terraform.tfstate`, `terraform.tfvars`, `plan.tfplan` ni `secrets.h`: contienen o pueden contener secretos. Ya están en `.gitignore`.
 - Quien clone el repositorio sin el `terraform.tfstate` no podrá administrar lo ya desplegado.
 - Las credenciales del laboratorio caducan; hay que volver a copiarlas.
 - En el nivel gratuito, Google puede usar las fotos enviadas a Gemini; evitar personas y placas.
 
-## 9. Estado actual (26 de noviembre de 2026)
+## 9. Estado actual (30 de noviembre de 2026)
 
 | Elemento | Estado |
 |---|---|
 | Recursos de AWS | Desplegados |
 | Página y `/datos` | Respondían al comprobarlos tras el despliegue |
 | Lógica de las Lambdas | Probada en local con AWS y Gemini simulados |
-| Flujo de sensores en AWS | Sin comprobar |
-| Flujo de foto y Gemini en AWS | Sin comprobar |
-| Firmware de las placas | Pendiente |
+| Firmware ESP32-CAM | Escrito (`2_ESP32CAM/`) |
+| Firmware ESP32 controlador | Escrito con correcciones, sin compilar ni probar en la placa (`3_ESP32CONTROLADOR/`) |
+| Flujo de sensores y de foto con hardware real | Sin comprobar |
 
-**Pendiente de decidir:** cómo sabe la cámara que hay actividad para alternar entre enviar cada 5 s y cada 60 s.
+**Pendiente de decidir:** cómo sabe la cámara que hay actividad para alternar entre 5 s y 60 s. Por ahora envía una foto cada 10 s.
