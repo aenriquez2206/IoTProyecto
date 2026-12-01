@@ -24,7 +24,9 @@ Prototipo IoT universitario que ayuda a una persona ciega a cruzar la calle. Una
  (HC-SR04, PIR, FC-37, buzzer, servo)
 ```
 
-Diagrama completo: [6_DOCUMENTACION/arquitectura-semaforo-iot-v3.drawio](6_DOCUMENTACION/arquitectura-semaforo-iot-v3.drawio) (se abre con [draw.io](https://app.diagrams.net)).
+![Arquitectura](6_DOCUMENTACION/arquitectura-semaforo-iot-v3.png)
+
+Fuente editable: [6_DOCUMENTACION/arquitectura-semaforo-iot-v3.drawio](6_DOCUMENTACION/arquitectura-semaforo-iot-v3.drawio) (se abre con [draw.io](https://app.diagrams.net)).
 
 | Topic MQTT | Quién publica | Quién se suscribe | Contenido |
 |---|---|---|---|
